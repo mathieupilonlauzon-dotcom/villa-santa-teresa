@@ -51,7 +51,7 @@ a{color:inherit}
 <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1565A8"/><circle cx="20" cy="17" r="7" fill="#F2A93B"/><path d="M4 25c4-3 8-3 12 0s8 3 12 0 7-3 9-1v7a19 19 0 0 1-33 0z" fill="#7FB7E6"/></svg>
 <span class="d" style="font-size:26px;font-weight:800">Blue Zone</span>
 </div>
-<ul><li><a href="#zones">Les Blue Zones</a></li><li><a href="#residences">Résidences</a></li><li><a href="#galerie">Galerie</a></li><li><a href="#jeu">Le jeu</a></li><li><a href="#tarifs">Tarifs</a></li><li><a href="#village">Le village</a></li></ul>
+<ul><li><a href="#zones">Les Blue Zones</a></li><li><a href="#residences">Résidences</a></li><li><a href="#galerie">Galerie</a></li><li><a href="#jeu">Le jeu</a></li><li><a href="#tarifs">Tarifs</a></li><li><a href="#village">Le village</a></li><li><a href="venir.html">Venir ici</a></li></ul>
 <a class="btn" href="#reserver" style="padding:14px 24px">Réserver</a>
 </nav>
 <div class="wrap" style="position:absolute;left:0;right:0;bottom:60px">
@@ -177,7 +177,7 @@ a{color:inherit}
 </div>
 <img src="img/studio.jpg" alt="Studio bohème avec lit en lin et planche de surf">
 </article>
-<p style="color:var(--mut);font-size:14px;margin:18px 0 0">Photos d'ambiance. Photos réelles des logements à venir.</p>
+<p style="color:var(--mut);font-size:14px;margin:18px 0 0">Photos d'ambiance. Photos réelles à venir.</p>
 </div>
 </section>
 
@@ -217,114 +217,119 @@ a{color:inherit}
 <span id="sBest" style="background:#071E3D;color:#fff;font:600 15px DMS;padding:9px 16px;border-radius:999px">Record : 0</span>
 </div>
 </div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+<button type="button" data-trick="spin" style="font:700 16px DMS;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer">360 <span style="opacity:.7;font-weight:500">· touche 1</span></button>
+<button type="button" data-trick="flip" style="font:700 16px DMS;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer">Backflip <span style="opacity:.7;font-weight:500">· touche 2</span></button>
+<button type="button" data-trick="rail" style="font:700 16px DMS;background:var(--sun);color:var(--navy);border:0;border-radius:999px;padding:12px 22px;cursor:pointer">Rail slide <span style="opacity:.7;font-weight:500">· touche 3</span></button>
+</div>
 <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:16px;color:var(--mut);font-size:15px">
 <span><b style="color:var(--ink)">Take-off :</b> Espace, clic ou toucher l'écran quand la vague arrive sous toi</span>
 <span><b style="color:var(--ink)">Surfer :</b> flèches ↑ ↓, souris ou doigt</span>
 <span><b style="color:var(--ink)">Niveau :</b> débutant, la vague t'aide à rester dessus</span>
+<span><b style="color:var(--ink)">Figures :</b> 360 (+300), backflip (+500), rail slide sur la lèvre (+250)</span>
 </div>
 </div>
 </section>
 <script>
 (function(){
 var c=document.getElementById('surf');if(!c)return;var x=c.getContext('2d');var W=c.width,H=c.height;
-var S={mode:'ready',t:0,score:0,y:300,ty:300,vy:0,waveX:W+200,msg:'Appuie pour ramer et attraper la vague',shells:[],spray:[],best:0,lip:150,foam:360,phase:0,speed:1};
+var S={mode:'ready',t:0,score:0,y:300,ty:300,waveX:W+200,msg:'Appuie pour ramer et attraper la vague',shells:[],spray:[],best:0,lip:150,foam:360,phase:0,speed:1,trick:null,wipe:null,msgT:0};
 try{S.best=+localStorage.getItem('bzSurfBest')||0}catch(e){}
 var sc=document.getElementById('sScore'),bs=document.getElementById('sBest');bs.textContent='Record : '+S.best;
 var SX=330;
-function reset(){S.mode='paddle';S.t=0;S.score=0;S.y=318;S.ty=300;S.waveX=W+260;S.shells=[];S.spray=[];S.speed=1;S.msg='Attends que la vague soit sous toi…';}
+function say(m,t){S.msg=m;S.msgT=t||70;}
+function reset(){S.mode='paddle';S.t=0;S.score=0;S.y=318;S.ty=300;S.waveX=W+260;S.shells=[];S.spray=[];S.speed=1;S.trick=null;S.wipe=null;say('Attends que la vague soit sous toi…',999);}
 function act(){
  if(S.mode==='ready'||S.mode==='over'){reset();return;}
- if(S.mode==='paddle'){
-  var d=S.waveX-SX;
-  if(d<170&&d>-150){S.mode='ride';S.msg='Take-off réussi ! Pura vida';S.msgT=90;S.y=250;S.ty=250;}
-  else if(d>=70){S.msg='Trop tôt ! Attends la vague';}
-  else{S.mode='over';S.msg='Trop tard, la vague est passée. Rejoue !';}
- }
+ if(S.mode==='paddle'){var d=S.waveX-SX;
+  if(d<170&&d>-150){S.mode='ride';say('Take-off réussi ! Pura vida');S.y=250;S.ty=250;}
+  else if(d>=170){say('Trop tôt ! Attends la vague',60);}
+  else{S.mode='over';say('Trop tard, la vague est passée. Rejoue !',999);}}
 }
+var TR={spin:{d:40,p:300,n:'360'},flip:{d:56,p:500,n:'Backflip'},rail:{d:80,p:250,n:'Rail slide'}};
+function trick(k){if(S.mode!=='ride'||S.trick)return;S.trick={k:k,t:0,y0:S.y};}
+window.bzTrick=trick;
+function wipe(why){S.mode='wipe';S.trick=null;S.wipe={t:0,why:why,bx:SX,by:S.y,bvx:-3,bvy:-6,br:0,px:SX,py:S.y-40,pvx:-2.2,pvy:-3,pr:0,splash:0};}
 function setTarget(cy){var r=c.getBoundingClientRect();S.ty=(cy-r.top)*H/r.height;}
+c.tabIndex=0;
 c.addEventListener('pointerdown',function(e){act();if(S.mode==='ride')setTarget(e.clientY);});
 c.addEventListener('pointermove',function(e){if(S.mode==='ride'&&(e.buttons||e.pointerType==='mouse'))setTarget(e.clientY);});
-c.addEventListener('keydown',function(){});
-c.tabIndex=0;
 c.addEventListener('keydown',function(e){
- if(e.code==='Space'||e.key===' '){e.preventDefault();act();}
- if(e.key==='ArrowUp'){e.preventDefault();S.ty-=36;}
- if(e.key==='ArrowDown'){e.preventDefault();S.ty+=36;}
+ var k=e.key.toLowerCase();
+ if(e.code==='Space'||k===' '){e.preventDefault();act();}
+ if(k==='arrowup'){e.preventDefault();S.ty-=36;}
+ if(k==='arrowdown'){e.preventDefault();S.ty+=36;}
+ if(k==='1'||k==='q'){e.preventDefault();trick('spin');}
+ if(k==='2'||k==='w'||k==='z'){e.preventDefault();trick('flip');}
+ if(k==='3'||k==='e'){e.preventDefault();trick('rail');}
 });
-function waveY(px){
- // face of the wave in ride mode: lip at top, foam at bottom, with gentle swell
- return 0;
-}
-function drawSea(){
- x.fillStyle='#7FB7E6';x.fillRect(0,0,W,H);
- x.fillStyle='#BFDCF3';x.fillRect(0,0,W,90);
+document.querySelectorAll('[data-trick]').forEach(function(b){b.addEventListener('click',function(){trick(b.getAttribute('data-trick'));c.focus();});});
+function drawSea(){x.fillStyle='#7FB7E6';x.fillRect(0,0,W,H);x.fillStyle='#BFDCF3';x.fillRect(0,0,W,90);
  x.fillStyle='#F2A93B';x.beginPath();x.arc(W-140,80,38,0,7);x.fill();
- x.fillStyle='#1565A8';x.fillRect(0,170,W,H-170);
- x.fillStyle='#0B3563';x.fillRect(0,330,W,H-330);
-}
-function drawSurfer(px,py,stand,tilt){
- x.save();x.translate(px,py);x.rotate(tilt||0);
- x.fillStyle='#fff';x.beginPath();x.ellipse(0,0,54,9,0,0,7);x.fill();
- x.fillStyle='#F2A93B';x.fillRect(-40,-2,80,4);
- x.strokeStyle='#071E3D';x.lineWidth=6;x.lineCap='round';
- if(stand){
-  x.beginPath();x.moveTo(-14,-6);x.lineTo(-6,-30);x.lineTo(8,-6);x.stroke();
+ x.fillStyle='#1565A8';x.fillRect(0,170,W,H-170);x.fillStyle='#0B3563';x.fillRect(0,330,W,H-330);}
+function board(){x.fillStyle='#fff';x.beginPath();x.ellipse(0,0,54,9,0,0,7);x.fill();x.fillStyle='#F2A93B';x.fillRect(-40,-2,80,4);}
+function body(stand,arms){x.strokeStyle='#071E3D';x.lineWidth=6;x.lineCap='round';
+ if(stand){x.beginPath();x.moveTo(-14,-6);x.lineTo(-6,-30);x.lineTo(8,-6);x.stroke();
   x.beginPath();x.moveTo(-1,-30);x.lineTo(2,-56);x.stroke();
-  x.beginPath();x.moveTo(2,-48);x.lineTo(-24,-40);x.moveTo(2,-48);x.lineTo(28,-54);x.stroke();
-  x.fillStyle='#071E3D';x.beginPath();x.arc(3,-66,9,0,7);x.fill();
- }else{
-  x.beginPath();x.moveTo(-30,-9);x.lineTo(22,-11);x.stroke();
-  var a=Math.sin(S.t/6)*10;x.beginPath();x.moveTo(10,-11);x.lineTo(24+a,6);x.stroke();
-  x.fillStyle='#071E3D';x.beginPath();x.arc(30,-15,8,0,7);x.fill();
- }
- x.restore();
-}
-function frame(){
- S.t++;drawSea();
- if(S.mode==='ready'||S.mode==='paddle'||S.mode==='over'&&!S.rode){
+  x.beginPath();x.moveTo(2,-48);x.lineTo(-24,-40-(arms||0));x.moveTo(2,-48);x.lineTo(28,-54-(arms||0));x.stroke();
+  x.fillStyle='#071E3D';x.beginPath();x.arc(3,-66,9,0,7);x.fill();}
+ else{x.beginPath();x.moveTo(-30,-9);x.lineTo(22,-11);x.stroke();var a=Math.sin(S.t/6)*10;x.beginPath();x.moveTo(10,-11);x.lineTo(24+a,6);x.stroke();
+  x.fillStyle='#071E3D';x.beginPath();x.arc(30,-15,8,0,7);x.fill();}}
+function surfer(px,py,stand,rot,sxk,arms){x.save();x.translate(px,py);x.rotate(rot||0);x.scale(sxk==null?1:sxk,1);board();body(stand,arms);x.restore();}
+function wave(){S.phase+=0.006*S.speed;S.lip=105+Math.sin(S.phase*2.1)*18;S.foam=S.lip+240+Math.sin(S.phase*3.3+1)*12;
+ x.fillStyle='#0E7FB8';x.fillRect(0,S.lip,W,S.foam-S.lip);x.fillStyle='#17A5C9';x.fillRect(0,S.lip,W,26);x.fillStyle='#fff';
+ for(var i=0;i<W;i+=28){x.beginPath();x.arc(i+((S.t*3)%28),S.lip,16,0,7);x.fill();}
+ x.fillStyle='#E9F4FC';x.fillRect(0,S.foam,W,H-S.foam);for(var j=0;j<W;j+=34){x.beginPath();x.arc(j-((S.t*2)%34),S.foam,20,0,7);x.fill();}}
+function frame(){S.t++;drawSea();
+ if(S.mode==='ready'||S.mode==='paddle'||(S.mode==='over'&&!S.wipe)){
   var wx=S.mode==='paddle'?S.waveX:W+260;
-  if(S.mode==='paddle'){S.waveX-=3;if(S.waveX<-200){S.mode='over';S.msg='La vague est passée. Rejoue !';}}
-  // incoming swell
-  x.fillStyle='#0B3563';x.beginPath();x.moveTo(wx-260,330);
-  x.quadraticCurveTo(wx-60,330,wx,190);x.quadraticCurveTo(wx+30,150,wx+70,175);x.quadraticCurveTo(wx+120,330,wx+300,330);x.closePath();x.fill();
+  if(S.mode==='paddle'){S.waveX-=3;if(S.waveX<-200){S.mode='over';say('La vague est passée. Rejoue !',999);}}
+  x.fillStyle='#0B3563';x.beginPath();x.moveTo(wx-260,330);x.quadraticCurveTo(wx-60,330,wx,190);x.quadraticCurveTo(wx+30,150,wx+70,175);x.quadraticCurveTo(wx+120,330,wx+300,330);x.closePath();x.fill();
   x.fillStyle='#fff';x.beginPath();x.ellipse(wx+40,170,36,10,-.3,0,7);x.fill();
-  var by=318+Math.sin(S.t/10)*3;
-  var d=wx-SX;if(S.mode==='paddle'&&d<160&&d>-80){by-=Math.max(0,90-Math.abs(d-10))*0.9;}
-  drawSurfer(SX,by,false,0);
- }else if(S.mode==='ride'||S.mode==='over'){
-  S.phase+=0.006*S.speed;
-  S.lip=105+Math.sin(S.phase*2.1)*18;S.foam=S.lip+240+Math.sin(S.phase*3.3+1)*12;
-  // wave face
-  x.fillStyle='#0E7FB8';x.fillRect(0,S.lip,W,S.foam-S.lip);
-  x.fillStyle='#17A5C9';x.fillRect(0,S.lip,W,26);
-  x.fillStyle='#fff';
-  for(var i=0;i<W;i+=28){x.beginPath();x.arc(i+((S.t*3)%28),S.lip,16,0,7);x.fill();}
-  x.fillStyle='#E9F4FC';x.fillRect(0,S.foam,W,H-S.foam);
-  for(var j=0;j<W;j+=34){x.beginPath();x.arc(j-((S.t*2)%34),S.foam,20,0,7);x.fill();}
+  var by=318+Math.sin(S.t/10)*3,d=wx-SX;if(S.mode==='paddle'&&d<160&&d>-80){by-=Math.max(0,90-Math.abs(d-10))*0.9;}
+  surfer(SX,by,false,0);
+ }else{
+  wave();
   if(S.mode==='ride'){
-   S.ty+=((S.lip+S.foam)/2-S.ty)*0.015;S.y+=(S.ty-S.y)*0.12;S.ty=Math.max(60,Math.min(H-40,S.ty));
+   var tr=S.trick,dy=0,rot=(S.ty-S.y)*0.004,sk=1,arms=0;
+   if(tr){tr.t++;var p=tr.t/TR[tr.k].d;
+    if(tr.k==='spin'){sk=Math.cos(p*Math.PI*2);arms=10;}
+    if(tr.k==='flip'){dy=-Math.sin(Math.PI*p)*130;rot=-Math.PI*2*p;arms=14;}
+    if(tr.k==='rail'){S.ty=S.lip+4;rot=-0.25;arms=6;if(S.t%2===0)for(var q=0;q<3;q++)S.spray.push({x:SX+40-Math.random()*90,y:S.lip-2,v:Math.random()*3+1,l:18,up:1});}
+    if(tr.t>=TR[tr.k].d){S.score+=TR[tr.k].p;say(TR[tr.k].n+' ! +'+TR[tr.k].p,70);if(tr.k==='rail')S.ty=(S.lip+S.foam)/2;S.trick=null;}}
+   else{S.ty+=((S.lip+S.foam)/2-S.ty)*0.015;}
+   S.y+=(S.ty-S.y)*0.12;S.ty=Math.max(10,Math.min(H-10,S.ty));
    S.score+=1;S.speed=1+S.score/9000;
    if(S.t%70===0)S.shells.push({x:W+20,y:S.lip+40+Math.random()*(S.foam-S.lip-80)});
    for(var k=S.shells.length-1;k>=0;k--){var s=S.shells[k];s.x-=3.5*S.speed;
-    if(Math.abs(s.x-SX)<48&&Math.abs(s.y-S.y)<48){S.score+=150;S.shells.splice(k,1);S.msg='+150 coquillage';S.msgT=40;continue;}
+    if(Math.abs(s.x-SX)<48&&Math.abs(s.y-(S.y+dy))<48){S.score+=150;S.shells.splice(k,1);say('+150 coquillage',40);continue;}
     if(s.x<-30)S.shells.splice(k,1);}
-   if(S.y<S.lip-45){S.mode='over';S.msg='Trop haut, tu es passé par-dessus la lèvre ! Rejoue';}
-   if(S.y>S.foam+45){S.mode='over';S.msg='Mangé par l’écume ! Rejoue';}
-   if(S.mode==='over'&&S.score>S.best){S.best=S.score;try{localStorage.setItem('bzSurfBest',S.best)}catch(e){}bs.textContent='Record : '+S.best;}
+   if(!S.trick){if(S.y<S.lip-45)wipe('Trop haut, par-dessus la lèvre !');else if(S.y>S.foam+45)wipe('Mangé par l’écume !');}
+   S.spray.push({x:SX-50,y:S.y+dy+4,v:Math.random()*3+1,l:20});
+   if(S.mode==='ride')surfer(SX,S.y+dy,true,rot,sk,arms);
   }
+  if(S.mode==='wipe'){var w=S.wipe;w.t++;
+   w.bx+=w.bvx;w.by+=w.bvy;w.bvy+=0.32;w.br+=0.28;if(w.by>S.foam+30){w.by=S.foam+30;w.bvy*=-0.3;w.bvx*=0.8;}
+   w.px+=w.pvx;w.py+=w.pvy;w.pvy+=0.4;w.pr+=0.18;if(w.py>S.foam+40){w.py=S.foam+40;w.pvy=0;w.pvx*=0.9;if(!w.splash)w.splash=1;}
+   w.bvx=w.bvx||0;if(w.t===1){w.bvx=3.5;w.bvy=-9;}
+   x.strokeStyle='#071E3D';x.lineWidth=2;x.beginPath();x.moveTo(w.px,w.py+14);x.quadraticCurveTo((w.px+w.bx)/2,Math.max(w.py,w.by)+40,w.bx-30*Math.cos(w.br),w.by-30*Math.sin(w.br));x.stroke();
+   x.save();x.translate(w.bx,w.by);x.rotate(w.br);board();x.restore();
+   x.save();x.translate(w.px,w.py);x.rotate(w.pr);x.strokeStyle='#071E3D';x.lineWidth=6;x.lineCap='round';
+   x.beginPath();x.moveTo(0,-20);x.lineTo(0,10);x.moveTo(0,10);x.lineTo(-12,26);x.moveTo(0,10);x.lineTo(12,26);x.moveTo(0,-12);x.lineTo(-18,-26);x.moveTo(0,-12);x.lineTo(18,-26);x.stroke();
+   x.fillStyle='#071E3D';x.beginPath();x.arc(0,-30,9,0,7);x.fill();x.restore();
+   if(w.splash){w.splash++;x.strokeStyle='rgba(255,255,255,'+Math.max(0,1-w.splash/40)+')';x.lineWidth=4;x.beginPath();x.arc(w.px,w.py+10,w.splash*1.6,Math.PI,0);x.stroke();}
+   if(w.t>95){S.mode='over';say(w.why+' Touche pour rejouer',999);
+    if(S.score>S.best){S.best=S.score;try{localStorage.setItem('bzSurfBest',S.best)}catch(e){}bs.textContent='Record : '+S.best;}}
+  }
+  if(S.mode==='over'&&S.wipe){var w2=S.wipe;x.save();x.translate(w2.bx,w2.by);x.rotate(w2.br);board();x.restore();}
   S.shells.forEach(function(s){x.fillStyle='#F2A93B';x.beginPath();x.arc(s.x,s.y,13,Math.PI,0);x.lineTo(s.x,s.y+10);x.closePath();x.fill();});
-  if(S.mode==='ride'){S.spray.push({x:SX-50,y:S.y+4,v:Math.random()*3+1,l:20});}
-  S.spray=S.spray.filter(function(p){p.x-=p.v*2;p.y-=p.v*0.6;p.l--;x.fillStyle='rgba(255,255,255,'+(p.l/20)+')';x.fillRect(p.x,p.y,4,4);return p.l>0;});
-  drawSurfer(SX,S.y,S.mode==='ride',(S.ty-S.y)*0.004);
+  S.spray=S.spray.filter(function(p){p.x-=p.v*2;p.y-=p.up?p.v*1.4:p.v*0.6;p.l--;x.fillStyle='rgba(255,255,255,'+(p.l/20)+')';x.fillRect(p.x,p.y,4,4);return p.l>0;});
  }
  sc.textContent=S.score+' pts';
- if(S.msg){x.font='600 22px DMS, sans-serif';var tw=x.measureText(S.msg).width;
-  if(S.mode!=='ride'||S.msgT>0){x.fillStyle='#071E3D';x.beginPath();if(x.roundRect){x.roundRect(W/2-tw/2-22,H-74,tw+44,48,24);}else{x.rect(W/2-tw/2-22,H-74,tw+44,48);}x.fill();x.fillStyle='#fff';x.fillText(S.msg,W/2-tw/2,H-42);}
-  if(S.msgT>0)S.msgT--;}
+ if(S.msg&&S.msgT>0){S.msgT--;x.font='600 22px DMS, sans-serif';var tw=x.measureText(S.msg).width;x.fillStyle='#071E3D';x.beginPath();if(x.roundRect)x.roundRect(W/2-tw/2-22,H-74,tw+44,48,24);else x.rect(W/2-tw/2-22,H-74,tw+44,48);x.fill();x.fillStyle='#fff';x.fillText(S.msg,W/2-tw/2,H-42);}
  if(S.mode==='ready'){x.fillStyle='#fff';x.font='800 64px Brico, sans-serif';var t='Surf Blue Zone';x.fillText(t,W/2-x.measureText(t).width/2,140);}
- requestAnimationFrame(frame);
-}
-frame();
+ requestAnimationFrame(frame);}
+S.msgT=999;frame();
 })();
 </script>
 
@@ -416,6 +421,7 @@ frame();
 <div>
 <div class="tag">Le village</div>
 <h2>Tout se fait <span style="color:var(--blue)">en gougounes.</span></h2>
+<p style="margin:26px 0 0"><a class="btn" href="venir.html" style="padding:14px 24px">Voir les cartes : comment venir et quoi voir</a></p>
 <p style="color:var(--mut);margin:26px 0 36px">Une école avec piscine, un gym à la journée, des cafés, une épicerie et des écoles de surf. Pas besoin de prendre le char.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
 <div style="background:var(--mist);border-radius:20px;padding:18px 20px"><div style="font-size:14px;color:var(--mut)">Épicerie · ~300 m</div><div class="d" style="font:700 24px Brico;margin-top:4px">Super Hermosa</div></div>
