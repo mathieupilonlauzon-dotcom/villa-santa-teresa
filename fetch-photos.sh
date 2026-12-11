@@ -14,5 +14,11 @@ curl -fsSL -A "$UA" -o public/img/real/puertoviejo.jpg "https://upload.wikimedia
 curl -fsSL -A "$UA" -o public/img/real/manuel.jpg "https://upload.wikimedia.org/wikipedia/commons/6/69/Manuel_antonio_06_april_2005.jpeg" || echo "skip manuel"
 curl -fsSL -A "$UA" -o public/img/real/corcovado.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Sirena_Station_at_Corcovado_National_Park_Costa_Rica.jpg/1280px-Sirena_Station_at_Corcovado_National_Park_Costa_Rica.jpg" || echo "skip corcovado"
 curl -fsSL -A "$UA" -o public/img/real/tamarindo.jpg "https://upload.wikimedia.org/wikipedia/commons/2/22/Beach_Tamarindo%2C_Costa_Rica.jpg" || echo "skip tamarindo"
+curl -fsSL -A "$UA" -o public/img/real/croco.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/American_Crocodile_in_Tarcoles_river%2C_Costa_Rica_%281%29.jpg/1280px-American_Crocodile_in_Tarcoles_river%2C_Costa_Rica_%281%29.jpg" || echo "skip croco"
+curl -fsSL -A "$UA" -o public/img/real/tarcoles.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Tarcoles_River.jpg/1280px-Tarcoles_River.jpg" || echo "skip tarcoles"
+curl -fsSL -A "$UA" -o public/img/real/montefall.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Waterfall_in_Montezuma_-_panoramio.jpg/1280px-Waterfall_in_Montezuma_-_panoramio.jpg" || echo "skip montefall"
+curl -fsSL -A "$UA" -o public/img/real/fortuna.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/La_Fortuna_Waterfall_Pool.jpg/1280px-La_Fortuna_Waterfall_Pool.jpg" || echo "skip fortuna"
+curl -fsSL -A "$UA" -o public/img/real/nauyaca.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/2006-08-12_Nauyaca_Waterfalls-Cataratas_Nauyaca_%28Costa_Rica%29.jpg/1280px-2006-08-12_Nauyaca_Waterfalls-Cataratas_Nauyaca_%28Costa_Rica%29.jpg" || echo "skip nauyaca"
+curl -fsSL -A "$UA" -o public/img/real/llanos.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Llanos_de_Cortes.JPG/1280px-Llanos_de_Cortes.JPG" || echo "skip llanos"
 ls -la public/img/real
 exit 0
