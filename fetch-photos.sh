@@ -1,0 +1,18 @@
+#!/bin/sh
+set -u
+rm -rf public && mkdir -p public && cp -r index.html venir.html img fonts2 public/ 2>/dev/null
+mkdir -p public/img/real
+UA="BlueZoneSite/1.0 (https://blue-zone-playa-hermosa.vercel.app)"
+curl -fsSL -A "$UA" -o public/img/real/arenal.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Arenal_volcano_%2870785p%29_%28cropped%29.jpg/1280px-Arenal_volcano_%2870785p%29_%28cropped%29.jpg" || echo "skip arenal"
+curl -fsSL -A "$UA" -o public/img/real/poas.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Poas_crater.jpg/1280px-Poas_crater.jpg" || echo "skip poas"
+curl -fsSL -A "$UA" -o public/img/real/irazu.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Irazu_Volcano.JPG/1280px-Irazu_Volcano.JPG" || echo "skip irazu"
+curl -fsSL -A "$UA" -o public/img/real/rincon.jpg "https://upload.wikimedia.org/wikipedia/commons/6/60/Rinc%C3%B3nFumarole_Apr2003.jpg" || echo "skip rincon"
+curl -fsSL -A "$UA" -o public/img/real/celeste.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Rio_Celeste._Parc_natural_Volcan_Tenorio._Bijagua_de_Upala_-_panoramio_%281%29.jpg/1280px-Rio_Celeste._Parc_natural_Volcan_Tenorio._Bijagua_de_Upala_-_panoramio_%281%29.jpg" || echo "skip celeste"
+curl -fsSL -A "$UA" -o public/img/real/monteverde.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Monteverde_bosque.jpg/1280px-Monteverde_bosque.jpg" || echo "skip monteverde"
+curl -fsSL -A "$UA" -o public/img/real/tortuguero.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Tortuguero_Nationalpark.jpg/1280px-Tortuguero_Nationalpark.jpg" || echo "skip tortuguero"
+curl -fsSL -A "$UA" -o public/img/real/puertoviejo.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Puerto_Viejo_de_Talamanca.jpg/1280px-Puerto_Viejo_de_Talamanca.jpg" || echo "skip puertoviejo"
+curl -fsSL -A "$UA" -o public/img/real/manuel.jpg "https://upload.wikimedia.org/wikipedia/commons/6/69/Manuel_antonio_06_april_2005.jpeg" || echo "skip manuel"
+curl -fsSL -A "$UA" -o public/img/real/corcovado.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Sirena_Station_at_Corcovado_National_Park_Costa_Rica.jpg/1280px-Sirena_Station_at_Corcovado_National_Park_Costa_Rica.jpg" || echo "skip corcovado"
+curl -fsSL -A "$UA" -o public/img/real/tamarindo.jpg "https://upload.wikimedia.org/wikipedia/commons/2/22/Beach_Tamarindo%2C_Costa_Rica.jpg" || echo "skip tamarindo"
+ls -la public/img/real
+exit 0
