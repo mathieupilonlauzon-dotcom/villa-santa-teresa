@@ -3,6 +3,9 @@
   'use strict';
   // À brancher : numéro WhatsApp (format international, chiffres seulement) et courriel des propriétaires.
   var CONTACT = { whatsapp: '', email: '' };
+  // Paiement. Rien n’est inventé : on remplit ces champs quand le compte de paiement et la banque sont prêts.
+  // cardLink : lien de paiement hébergé (ex. Stripe Payment Link). bank : coordonnées affichées au virement.
+  var PAY = { depositPct: 30, cardLink: '', bank: { holder: '', bank: '', iban: '', swift: '' } };
 
   var UNITS = {
     '45': { name: 'Le 4½', rate: 150, min: 2, pack3: 400 },
@@ -15,7 +18,7 @@
     { k: 'parasol', n: 'Parasol', d: '50 $ par semaine', p: 50, per: 'week', max: 3, ic: 'umbrella' },
     { k: 'chaise', n: 'Chaise de plage', d: '20 $ par semaine, par chaise', p: 20, per: 'week', max: 6, ic: 'armchair' }
   ];
-  var S = { unit: '45', a: null, b: null, x: {} };
+  var S = { unit: '45', a: null, b: null, x: {}, pay: 'card', amt: 'dep' };
   EXTRAS.forEach(function (e) { S.x[e.k] = 0; });
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -78,6 +81,31 @@
     }
     return { n: n, lines: lines, total: total, extras: EXTRAS.some(function (e) { return S.x[e.k] > 0; }) };
   }
+  function dueNow(q) { return S.amt === 'full' ? q.total : Math.round(q.total * PAY.depositPct / 100); }
+  function payBoxHtml(q) {
+    var ref = 'BZ-' + (S.a ? iso(S.a).replace(/-/g, '') : '') + '-' + (($('#r-nom').value || '').trim().split(/\s+/).pop() || 'NOM').toUpperCase().replace(/[^A-Z]/g, '');
+    if (S.pay === 'card') {
+      var h = '<p>' + ico('credit-card') + 'Visa ou Mastercard, par un lien sécurisé. Paie seulement après la confirmation de tes dates.</p>';
+      if (PAY.cardLink) h += '<a class="btn sm" href="' + PAY.cardLink + '" target="_blank" rel="noopener">' + ico('lock-simple') + 'Payer par carte</a>';
+      return h;
+    }
+    var b = PAY.bank, rows = [['Titulaire', b.holder], ['Banque', b.bank], ['IBAN', b.iban], ['SWIFT', b.swift]].filter(function (r) { return r[1]; });
+    var h2 = '<p>' + ico('bank') + 'Paie seulement après la confirmation de tes dates. Écris cette référence dans ton virement :</p><dl><div><dt>Référence</dt><dd>' + ref + '</dd></div>';
+    if (rows.length) h2 += rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+    return h2 + '</dl>' + (rows.length ? '' : '<p class="note">Les coordonnées bancaires t’arrivent avec la confirmation.</p>');
+  }
+  function renderPay(q) {
+    var due = $('#s-due'); if (!due) return;
+    var U = UNITS[S.unit], ap = (U.approx ? '~' : '');
+    due.hidden = !q.n;
+    $('#s-due-amt').textContent = ap + money(dueNow(q));
+    var d = $('#amt-dep'), f = $('#amt-full');
+    if (d) { d.textContent = ap + money(Math.round(q.total * PAY.depositPct / 100)); f.textContent = ap + money(q.total); }
+    $$('[data-dep-t]').forEach(function (e) { e.textContent = 'Acompte ' + PAY.depositPct + ' %'; });
+    var box = $('#pay-box'); if (box && q.n) box.innerHTML = payBoxHtml(q);
+    $$('input[name=pay]').forEach(function (r) { r.checked = r.value === S.pay; });
+    $$('input[name=amt]').forEach(function (r) { r.checked = r.value === S.amt; });
+  }
   function render(msg) {
     drawCal();
     var U = UNITS[S.unit], q = quote();
@@ -87,7 +115,7 @@
     $('#s-lines').innerHTML = q.lines.map(function (l) { return '<li><span>' + l[0] + '</span><b>' + money(l[1]) + '</b></li>'; }).join('');
     $('#s-total').textContent = (U.approx && q.n ? '~' : '') + money(q.total);
     $('#s-go').disabled = !q.n;
-    var fine = 'Prix en dollars US. Frais de ménage à confirmer. Rien n’est payé à cette étape.';
+    var fine = 'Prix en dollars US. Frais de ménage à confirmer. Rien n’est payé maintenant : tu paies l’acompte quand les propriétaires confirment tes dates.';
     if (q.extras) fine += ' Matériel : dépôt de 500 $ par carte, rendu au retour.';
     if (q.n >= 7) fine += ' Long séjour : demande le tarif à la semaine ou au mois, plus avantageux.';
     $('#s-fine').textContent = fine;
@@ -101,6 +129,7 @@
       $('output', el).textContent = v; $('[data-s="-1"]', el).disabled = v <= 0; $('[data-s="1"]', el).disabled = v >= e.max;
     });
     var mb = $('#mbar b'); if (mb) mb.textContent = q.n ? (U.approx ? '~' : '') + money(q.total) + ' US' : 'Dès ~100 $ US';
+    renderPay(q);
     var ms = $('#mbar span'); if (ms) ms.textContent = q.n ? U.name + ' · ' + q.n + ' nuits' : 'par nuit, minimum 2 nuits';
   }
   function setUnit(u) { S.unit = u; if (nights() && nights() < UNITS[u].min) S.b = null; render(); }
@@ -139,6 +168,7 @@
     var ex = EXTRAS.filter(function (e) { return S.x[e.k] > 0; }).map(function (e) { return S.x[e.k] + ' × ' + e.n.toLowerCase(); });
     if (ex.length) t.push('Matériel : ' + ex.join(', '));
     t.push('Estimation : ' + (U.approx ? 'environ ' : '') + money(q.total) + ' US');
+    t.push('Paiement : ' + (S.pay === 'card' ? 'carte de crédit' : 'virement bancaire') + ', ' + (S.amt === 'full' ? 'total du séjour' : 'acompte de ' + PAY.depositPct + ' %') + ' (' + (U.approx ? 'environ ' : '') + money(dueNow(q)) + ' US)');
     if (nom) t.push('', 'Nom : ' + nom); if (mail) t.push('Courriel : ' + mail);
     return t.join('\n');
   }
@@ -155,8 +185,9 @@
   function initReq() {
     var dlg = $('#req'); if (!dlg) return;
     $('#req-x').addEventListener('click', function () { dlg.close(); });
+    ['pay', 'amt'].forEach(function (n) { $$('input[name=' + n + ']').forEach(function (r) { r.addEventListener('change', function () { S[n] = r.value; render(); $('#r-msg').value = message(); }); }); });
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
-    ['#r-nom', '#r-mail'].forEach(function (s) { $(s).addEventListener('input', function () { $('#r-msg').value = message(); $(s === '#r-nom' ? '#e-nom' : '#e-mail').textContent = ''; }); });
+    ['#r-nom', '#r-mail'].forEach(function (s) { $(s).addEventListener('input', function () { $('#r-msg').value = message(); renderPay(quote()); $(s === '#r-nom' ? '#e-nom' : '#e-mail').textContent = ''; }); });
     $('#req-actions').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-send]'); if (!b) return;
       var nom = $('#r-nom').value.trim(), mail = $('#r-mail').value.trim(), ok = true;
@@ -223,5 +254,6 @@
     } else { $$('.rv').forEach(function (el) { el.classList.add('in'); }); }
   }
 
+  $$('[data-dep]').forEach(function (e) { e.textContent = PAY.depositPct; });
   initChrome(); initBooking(); initReq(); initHood();
 })();

@@ -332,3 +332,36 @@ dialog.req::backdrop{background:rgba(7,30,61,.55)}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
 }
+
+/* paiement : section de la page */
+.pay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;margin-top:38px}
+.pay-card,.pay-wire{border-radius:var(--r-card);padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:12px}
+.pay-card{background:linear-gradient(160deg,var(--navy),var(--deep));color:#fff;box-shadow:var(--sh-2)}
+.pay-card p{color:#CFE0F1}
+.pay-wire{background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1)}
+.pay-wire p{color:var(--mut)}
+.pay .ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14)}
+.pay-wire .ic{background:var(--mist);color:var(--blue)}
+.pay .ic .i{width:26px;height:26px}
+.pay h3{font-size:clamp(22px,2.2vw,28px)}
+.chips{list-style:none;margin:6px 0 0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.chips li{padding:6px 14px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.35);font-weight:700;font-size:14.5px}
+.pay-rule{grid-column:1/-1;display:flex;gap:16px;align-items:flex-start;padding:20px 24px;border-radius:var(--r-card);background:var(--mist)}
+.pay-rule .i{width:26px;height:26px;color:var(--blue);flex:none;margin-top:2px}
+.pay-rule p{margin:0}
+@media(max-width:820px){.pay{grid-template-columns:minmax(0,1fr)}}
+
+/* paiement : résumé et fenêtre */
+.sum .due{margin-top:14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 16px;border-radius:var(--r-field);background:rgba(255,255,255,.1)}
+.sum .due[hidden]{display:none}
+.sum .due span{color:#DCE9F5;font-size:15px}.sum .due b{font:800 22px Brico;color:#fff}
+.req fieldset{border:0;padding:0;margin:0;min-width:0}
+.req legend{font-weight:700;font-size:14.5px;padding:0;margin-bottom:8px}
+.req .seg .o{padding:12px 14px}.req .seg .o b{font-size:16px}.req .seg .o span{font-size:13.5px}
+.paybox{border-radius:var(--r-field);background:var(--mist);padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.paybox p{margin:0;display:flex;gap:10px;align-items:flex-start}
+.paybox p .i{width:20px;height:20px;flex:none;color:var(--blue);margin-top:3px}
+.paybox dl{margin:0;display:grid;gap:6px}
+.paybox dl div{display:flex;justify-content:space-between;gap:14px;background:#fff;border-radius:10px;padding:8px 12px}
+.paybox dt{color:var(--mut)}.paybox dd{margin:0;font-weight:700;overflow-wrap:anywhere;text-align:right}
+.paybox .btn{align-self:flex-start}
