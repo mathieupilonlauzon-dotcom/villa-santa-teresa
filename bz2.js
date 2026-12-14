@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   // À brancher : numéro WhatsApp (format international, chiffres seulement) et courriel des propriétaires.
-  var CONTACT = { whatsapp: '50688880000', email: 'reservations@exemple.com' }; // numéro fictif de maquette
+  var CONTACT = { whatsapp: '', email: '' }; // à remplir : vrai numéro WhatsApp (chiffres seulement) et courriel des propriétaires
   // Paiement. Rien n’est inventé : on remplit ces champs quand le compte de paiement et la banque sont prêts.
   // cardLink : lien de paiement hébergé (ex. Stripe Payment Link). bank : coordonnées affichées au virement.
   var PAY = { demo: true, depositPct: 30, cardLink: '#paiement', bank: { holder: 'Blue Zone Playa Hermosa', bank: 'Banco de Costa Rica', iban: 'CR00 0000 0000 0000 0000 00', swift: 'BCRICRSJ' } }; // valeurs fictives de maquette
