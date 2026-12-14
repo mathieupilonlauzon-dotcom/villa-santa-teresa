@@ -1,6 +1,6 @@
 #!/bin/sh
 set -u
-rm -rf public && mkdir -p public && cp -r index.html venir.html img fonts2 public/ 2>/dev/null
+rm -rf public && mkdir -p public && cp -r index.html venir.html nouveau.html nouveau-venir.html bz2.css bz2.js img fonts2 public/ 2>/dev/null
 mkdir -p public/img/real
 UA="BlueZoneSite/1.0 (https://blue-zone-playa-hermosa.vercel.app)"
 curl -fsSL -A "$UA" -o public/img/real/arenal.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Arenal_volcano_%2870785p%29_%28cropped%29.jpg/1280px-Arenal_volcano_%2870785p%29_%28cropped%29.jpg" || echo "skip arenal"
