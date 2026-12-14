@@ -2,10 +2,10 @@
 (function () {
   'use strict';
   // À brancher : numéro WhatsApp (format international, chiffres seulement) et courriel des propriétaires.
-  var CONTACT = { whatsapp: '', email: '' };
+  var CONTACT = { whatsapp: '50688880000', email: 'reservations@exemple.com' }; // numéro fictif de maquette
   // Paiement. Rien n’est inventé : on remplit ces champs quand le compte de paiement et la banque sont prêts.
   // cardLink : lien de paiement hébergé (ex. Stripe Payment Link). bank : coordonnées affichées au virement.
-  var PAY = { depositPct: 30, cardLink: '', bank: { holder: '', bank: '', iban: '', swift: '' } };
+  var PAY = { demo: true, depositPct: 30, cardLink: '#paiement', bank: { holder: 'Blue Zone Playa Hermosa', bank: 'Banco de Costa Rica', iban: 'CR00 0000 0000 0000 0000 00', swift: 'BCRICRSJ' } }; // valeurs fictives de maquette
 
   var UNITS = {
     '45': { name: 'Le 4½', rate: 150, min: 2, pack3: 400 },
@@ -86,13 +86,14 @@
     var ref = 'BZ-' + (S.a ? iso(S.a).replace(/-/g, '') : '') + '-' + (($('#r-nom').value || '').trim().split(/\s+/).pop() || 'NOM').toUpperCase().replace(/[^A-Z]/g, '');
     if (S.pay === 'card') {
       var h = '<p>' + ico('credit-card') + 'Visa ou Mastercard, par un lien sécurisé. Paie seulement après la confirmation de tes dates.</p>';
+      if (PAY.demo) h += '<p class="note">Lien de démonstration, aucun paiement réel.</p>';
       if (PAY.cardLink) h += '<a class="btn sm" href="' + PAY.cardLink + '" target="_blank" rel="noopener">' + ico('lock-simple') + 'Payer par carte</a>';
       return h;
     }
     var b = PAY.bank, rows = [['Titulaire', b.holder], ['Banque', b.bank], ['IBAN', b.iban], ['SWIFT', b.swift]].filter(function (r) { return r[1]; });
     var h2 = '<p>' + ico('bank') + 'Paie seulement après la confirmation de tes dates. Écris cette référence dans ton virement :</p><dl><div><dt>Référence</dt><dd>' + ref + '</dd></div>';
     if (rows.length) h2 += rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
-    return h2 + '</dl>' + (rows.length ? '' : '<p class="note">Les coordonnées bancaires t’arrivent avec la confirmation.</p>');
+    return h2 + '</dl>' + (PAY.demo ? '<p class="note">Exemple fictif pour la maquette.</p>' : '') + (rows.length ? '' : '<p class="note">Les coordonnées bancaires t’arrivent avec la confirmation.</p>');
   }
   function renderPay(q) {
     var due = $('#s-due'); if (!due) return;
@@ -255,5 +256,6 @@
   }
 
   $$('[data-dep]').forEach(function (e) { e.textContent = PAY.depositPct; });
+  (function () { var w = $('#wa'); if (w && CONTACT.whatsapp) w.href = 'https://wa.me/' + CONTACT.whatsapp + '?text=' + encodeURIComponent('Bonjour! J’aimerais des informations sur Blue Zone.'); })();
   initChrome(); initBooking(); initReq(); initHood();
 })();

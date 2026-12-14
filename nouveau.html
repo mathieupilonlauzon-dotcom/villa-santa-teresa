@@ -167,12 +167,22 @@
         <div class="ic"><svg class="i" aria-hidden="true"><use href="#i-credit-card"/></svg></div>
         <h3>Carte de crédit</h3>
         <p>Tu reçois un lien de paiement sécurisé. Tes numéros de carte ne passent jamais par ce site.</p>
-        <ul class="chips"><li>Visa</li><li>Mastercard</li></ul>
+        <ul class="chips"><li class="b-visa">VISA</li><li class="b-mc"><i></i><i></i>Mastercard</li><li class="b-amex">AMEX</li></ul>
+        <div class="mock-card" aria-hidden="true">
+          <span class="chip-ic"></span>
+          <span class="num">4242 &nbsp;4242 &nbsp;4242 &nbsp;4242</span>
+          <span class="row"><span>BLUE ZONE</span><b>VISA</b></span>
+        </div>
       </article>
       <article class="pay-wire rv" style="--d:1">
         <div class="ic"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></div>
         <h3>Virement bancaire</h3>
         <p>Les coordonnées bancaires arrivent avec la confirmation de tes dates. Ta banque peut facturer des frais pour un virement international.</p>
+        <dl class="bank-demo">
+          <div><dt>Titulaire</dt><dd>Blue Zone Playa Hermosa</dd></div>
+          <div><dt>Banque</dt><dd>Banco de Costa Rica</dd></div>
+          <div><dt>IBAN</dt><dd>CR00 0000 0000 0000 0000 00</dd></div>
+        </dl>
       </article>
       <div class="pay-rule rv" style="--d:2">
         <svg class="i" aria-hidden="true"><use href="#i-lock-simple"/></svg>
@@ -336,6 +346,7 @@
   </div>
 </footer>
 
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span>WhatsApp</span></a>
 <div class="mbar" id="mbar"><p><b>Dès ~100 $ US</b><span>par nuit, minimum 2 nuits</span></p><a class="btn sm" href="#reserver">Réserver</a></div>
 
 <dialog class="req" id="req" aria-labelledby="req-t">
