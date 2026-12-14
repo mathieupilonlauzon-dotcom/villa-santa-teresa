@@ -314,14 +314,14 @@
   <div class="wrap rules">
     <div class="rv">
       <h2>Quelques règles, <em>beaucoup de calme.</em></h2>
-      <p class="lead">Six habitudes simples pour que tout le monde dorme bien et que la maison reste belle.</p>
+      <p class="lead">Ces règles s’adressent à nos invités. Six habitudes simples pour que tout le monde dorme bien et que l’immeuble reste beau.</p>
     </div>
     <div class="acc rv" style="--d:1">
-      <details open><summary><svg class="i" aria-hidden="true"><use href="#i-shower"/></svg>Du sable à la douche<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>On se rince les pieds et on passe à la douche du bas avant d’entrer.</p></details>
-      <details><summary><svg class="i" aria-hidden="true"><use href="#i-lock-key"/></svg>Portails fermés<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Toujours cadenassés. Les codes et le Wi-Fi ne se partagent pas.</p></details>
-      <details><summary><svg class="i" aria-hidden="true"><use href="#i-speaker-slash"/></svg>Le calme d’abord<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Pas de musique forte, pas de party. Matins tranquilles.</p></details>
-      <details><summary><svg class="i" aria-hidden="true"><use href="#i-waves"/></svg>Planches au rack<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Rincées à l’eau douce, rangées sur le rack du bas.</p></details>
-      <details><summary><svg class="i" aria-hidden="true"><use href="#i-car"/></svg>On se gare plus haut<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Jamais devant les portails.</p></details>
+      <details open><summary><svg class="i" aria-hidden="true"><use href="#i-shower"/></svg>Du sable à la douche<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Chers invités, on rince les pieds, les sandales et les planches à la douche du bas avant d’entrer. Pas besoin de laver le corps. Le sel abîme tout, c’est pour protéger la place et le matériel.</p></details>
+      <details><summary><svg class="i" aria-hidden="true"><use href="#i-lock-key"/></svg>Portails fermés<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Les invités gardent les portails toujours fermés et cadenassés, et la porte d’entrée verrouillée. Les codes et le Wi-Fi ne se partagent pas.</p></details>
+      <details><summary><svg class="i" aria-hidden="true"><use href="#i-speaker-slash"/></svg>Le calme d’abord<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Chers invités, pas de musique forte et pas de party. Les matins sont tranquilles, les voisins dorment encore.</p></details>
+      <details><summary><svg class="i" aria-hidden="true"><use href="#i-waves"/></svg>Planches au rack<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Les invités rincent les planches à l’eau douce et les rangent sur le rack du bas.</p></details>
+      <details><summary><svg class="i" aria-hidden="true"><use href="#i-car"/></svg>On se gare plus haut<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Les invités se garent plus haut, jamais devant les portails.</p></details>
       <details><summary><svg class="i" aria-hidden="true"><use href="#i-leaf"/></svg>On prend soin de la place<span class="pl"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Pas de cigarette en dedans, pas de feu, l’eau et la clim avec modération.</p></details>
     </div>
   </div>
@@ -383,7 +383,7 @@ try{S.best=+localStorage.getItem('bzSurfBest')||0}catch(e){}
 var sc=document.getElementById('sScore'),bs=document.getElementById('sBest');bs.textContent='Record : '+S.best;
 var SX=330;
 function say(m,t){S.msg=m;S.msgT=t||70;}
-function reset(){S.mode='paddle';S.t=0;S.score=0;S.y=318;S.ty=300;S.waveX=W+260;S.shells=[];S.spray=[];S.speed=1;S.trick=null;S.wipe=null;say('Attends que la vague soit sous toi…',999);}
+function reset(){S.mode='paddle';S.t=0;S.score=0;S.y=318;S.ty=300;S.waveX=W-300;S.shells=[];S.spray=[];S.speed=1;S.trick=null;S.wipe=null;say('Attends que la vague soit sous toi…',999);}
 function act(){
  if(S.mode==='ready'||S.mode==='over'){reset();return;}
  if(S.mode==='paddle'){var d=S.waveX-SX;
@@ -425,14 +425,20 @@ function wave(){S.phase+=0.006*S.speed;S.lip=105+Math.sin(S.phase*2.1)*18;S.foam
  x.fillStyle='#0E7FB8';x.fillRect(0,S.lip,W,S.foam-S.lip);x.fillStyle='#17A5C9';x.fillRect(0,S.lip,W,26);x.fillStyle='#fff';
  for(var i=0;i<W;i+=28){x.beginPath();x.arc(i+((S.t*3)%28),S.lip,16,0,7);x.fill();}
  x.fillStyle='#E9F4FC';x.fillRect(0,S.foam,W,H-S.foam);for(var j=0;j<W;j+=34){x.beginPath();x.arc(j-((S.t*2)%34),S.foam,20,0,7);x.fill();}}
+function fullWave(wx){
+ var g=x.createLinearGradient(0,95,0,362);g.addColorStop(0,'#2BB8D6');g.addColorStop(.55,'#0E7FB8');g.addColorStop(1,'#0B3563');
+ x.fillStyle='#0B3563';x.beginPath();x.moveTo(wx+340,362);x.quadraticCurveTo(wx+170,356,wx+70,150);x.quadraticCurveTo(wx+40,96,wx-30,100);x.quadraticCurveTo(wx-110,106,wx-126,176);x.quadraticCurveTo(wx-60,150,wx-54,214);x.quadraticCurveTo(wx-66,330,wx-230,362);x.closePath();x.fill();
+ x.fillStyle=g;x.beginPath();x.moveTo(wx+60,140);x.quadraticCurveTo(wx+30,98,wx-30,102);x.quadraticCurveTo(wx-104,108,wx-120,174);x.quadraticCurveTo(wx-62,154,wx-56,214);x.quadraticCurveTo(wx-68,326,wx-210,360);x.lineTo(wx+120,360);x.quadraticCurveTo(wx+100,260,wx+60,140);x.closePath();x.fill();
+ x.fillStyle='#fff';for(var i=0;i<9;i++){var a=i/8,px=wx+50-a*170,py=100+Math.sin(a*3)*4+a*60-Math.sin(a*Math.PI)*6;x.beginPath();x.arc(px,py,13-a*5,0,7);x.fill();}
+ x.fillStyle='#E9F4FC';for(var k=0;k<16;k++){x.beginPath();x.ellipse(wx-230+k*38+((S.t*1.2)%38),362,24,8,0,0,7);x.fill();}
+ x.fillStyle='rgba(255,255,255,.55)';for(var m=0;m<5;m++){x.beginPath();x.ellipse(wx-40-m*24,190+m*26,3+m,22,0,0,7);x.fill();}}
 function frame(){S.t++;drawSea();
  if(S.mode==='ready'||S.mode==='paddle'||(S.mode==='over'&&!S.wipe)){
-  var wx=S.mode==='paddle'?S.waveX:W+260;
-  if(S.mode==='paddle'){S.waveX-=3;if(S.waveX<-200){S.mode='over';say('La vague est passée. Rejoue !',999);}}
-  x.fillStyle='#0B3563';x.beginPath();x.moveTo(wx-260,330);x.quadraticCurveTo(wx-60,330,wx,190);x.quadraticCurveTo(wx+30,150,wx+70,175);x.quadraticCurveTo(wx+120,330,wx+300,330);x.closePath();x.fill();
-  x.fillStyle='#fff';x.beginPath();x.ellipse(wx+40,170,36,10,-.3,0,7);x.fill();
-  var by=318+Math.sin(S.t/10)*3,d=wx-SX;if(S.mode==='paddle'&&d<160&&d>-80){by-=Math.max(0,90-Math.abs(d-10))*0.9;}
-  surfer(SX,by,false,0);
+  var wx=S.mode==='paddle'?S.waveX:(S.mode==='ready'?W-300:W+420);
+  if(S.mode==='paddle'){S.waveX-=3;if(S.waveX<-300){S.mode='over';say('La vague est passée. Rejoue !',999);}}
+  fullWave(wx);
+  var d=wx-SX,by=352+Math.sin(S.t/10)*2;if(S.mode==='paddle'&&d<160&&d>-80){by-=Math.max(0,90-Math.abs(d-10))*0.5;}
+  x.save();x.translate(SX,by);x.scale(.6,.6);surfer(0,0,false,0);x.restore();
  }else{
   wave();
   if(S.mode==='ride'){
@@ -472,7 +478,7 @@ function frame(){S.t++;drawSea();
  }
  sc.textContent=S.score+' pts';
  if(S.msg&&S.msgT>0){S.msgT--;x.font='600 22px DMS, sans-serif';var tw=x.measureText(S.msg).width;x.fillStyle='#071E3D';x.beginPath();if(x.roundRect)x.roundRect(W/2-tw/2-22,H-74,tw+44,48,24);else x.rect(W/2-tw/2-22,H-74,tw+44,48);x.fill();x.fillStyle='#fff';x.fillText(S.msg,W/2-tw/2,H-42);}
- if(S.mode==='ready'){x.fillStyle='#fff';x.font='800 64px Brico, sans-serif';var t='Surf Blue Zone';x.fillText(t,W/2-x.measureText(t).width/2,140);}
+ if(S.mode==='ready'){x.fillStyle='#fff';x.font='800 64px Brico, sans-serif';var t='Surf Blue Zone';x.fillText(t,48,250);}
  requestAnimationFrame(frame);}
 S.msgT=999;frame();
 })();
