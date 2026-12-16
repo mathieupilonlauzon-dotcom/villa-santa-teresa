@@ -132,7 +132,7 @@ const ROLES={manu:{n:'Manu',see:['tableau','reservations','manu','commun','trava
  admin:{n:'Admin',see:['tableau','reservations','manu','commun','travaux','factures','entretien','projets','contributions','acces']}};
 const NAV=[['grp','Opérations'],['tableau','Tableau de bord'],['reservations','Réservations'],['travaux','Travaux et intervenants'],['entretien','Calendrier d’entretien'],['projets','Projets'],
  ['grp','Comptabilité'],['commun','Livre commun 80/20'],['manu','Livre de Manu'],['factures','Factures'],['contributions','Carnet de Mathieu'],['grp','Système'],['acces','Accès et rôles']];
-const fmtC=n=>Math.round(n).toLocaleString('fr-CA')+' ₡';
+const fmtC=n=>(Math.round(n*100)/100).toLocaleString('fr-CA',{maximumFractionDigits:2})+' $ US';
 const fmtU=n=>Math.round(n).toLocaleString('fr-CA')+' $ US';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dfmt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})};
@@ -148,31 +148,31 @@ const D={
   {who:'Locataire D',u:'s1',a:'2026-12-08',b:'2026-12-12',total:400,dep:400,st:'payée',src:'Site'}],
  rentals:[{who:'Locataire D',it:'2 planches de surf, 4 jours',amt:120,depot:500,back:true},{who:'Locataire A',it:'1 parasol, 2 chaises',amt:90,depot:500,back:false}],
  commun:[
-  {d:'2026-11-04',t:'Peinture antirouille, escaliers de métal',cat:'Entretien bâtisse',amt:46500,by:'manu',inv:true},
-  {d:'2026-11-12',t:'José R. : sablage des escaliers, 15 h × 2 000 ₡',cat:'Main-d’œuvre',amt:30000,by:'manu',inv:false},
-  {d:'2026-11-20',t:'Coupe des palmiers et enlèvement des noix de coco',cat:'Palmiers',amt:40000,by:'mathieu',inv:true},
-  {d:'2026-12-02',t:'Métal et soudure, portail de droite',cat:'Portail et métal',amt:62000,by:'mathieu',inv:true},
-  {d:'2026-12-05',t:'Peinture, porte centrale (la porte commune)',cat:'Porte centrale',amt:18000,by:'manu',inv:true},
-  {d:'2026-12-01',t:'Eau AyA, abonnement de l’immeuble',cat:'Eau AyA',amt:8500,by:'manu',inv:true}],
+  {d:'2026-11-04',t:'Peinture antirouille, escaliers de métal',cat:'Entretien bâtisse',amt:93,by:'manu',inv:true},
+  {d:'2026-11-12',t:'José R. : sablage des escaliers, 15 h × 4 $ US',cat:'Main-d’œuvre',amt:60,by:'manu',inv:false},
+  {d:'2026-11-20',t:'Coupe des palmiers et enlèvement des noix de coco',cat:'Palmiers',amt:80,by:'mathieu',inv:true},
+  {d:'2026-12-02',t:'Métal et soudure, portail de droite',cat:'Portail et métal',amt:124,by:'mathieu',inv:true},
+  {d:'2026-12-05',t:'Peinture, porte centrale (la porte commune)',cat:'Porte centrale',amt:36,by:'manu',inv:true},
+  {d:'2026-12-01',t:'Eau AyA, abonnement de l’immeuble',cat:'Eau AyA',amt:17,by:'manu',inv:true}],
  manu:[
-  {d:'2026-12-01',t:'Internet de l’hôtel',k:'fixe',amt:24000},
-  {d:'2026-12-03',t:'Électricité des unités de Manu',k:'variable',amt:41000},
-  {d:'2026-12-06',t:'Propane, cuisinières des logements',k:'variable',amt:18000},
-  {d:'2026-12-08',t:'Son cadenas de portail',k:'variable',amt:4900},
-  {d:'2026-12-12',t:'Ménage du studio après Locataire D',k:'variable',amt:12000},
-  {d:'2026-12-13',t:'Wax et leashs pour les planches',k:'variable',amt:9500}],
- budget:{fixe:30000,variable:90000},
- workers:[{id:'w1',n:'José R.',job:'Peintre, soudure légère',tel:'+506 0000 0000',rate:2000},{id:'w2',n:'Don Carlos',job:'Élagage, palmiers',tel:'+506 0000 0001',rate:2500}],
+  {d:'2026-12-01',t:'Internet de l’hôtel',k:'fixe',amt:48},
+  {d:'2026-12-03',t:'Électricité des unités de Manu',k:'variable',amt:82},
+  {d:'2026-12-06',t:'Propane, cuisinières des logements',k:'variable',amt:36},
+  {d:'2026-12-08',t:'Son cadenas de portail',k:'variable',amt:10},
+  {d:'2026-12-12',t:'Ménage du studio après Locataire D',k:'variable',amt:24},
+  {d:'2026-12-13',t:'Wax et leashs pour les planches',k:'variable',amt:19}],
+ budget:{fixe:60,variable:180},
+ workers:[{id:'w1',n:'José R.',job:'Peintre, soudure légère',tel:'+506 0000 0000',rate:4},{id:'w2',n:'Don Carlos',job:'Élagage, palmiers',tel:'+506 0000 0001',rate:5}],
  jobs:[
-  {id:'j1',t:'Sabler et repeindre les escaliers de métal',w:'w1',h:15,mat:46500,book:'commun',st:'fait',date:'2026-11-12',before:'rust',after:'blue'},
-  {id:'j2',t:'Fuite au robinet du studio 1',w:'w1',h:2,mat:6500,book:'manu',st:'planifié',date:'2026-12-16',before:'leak',after:null,rep:'Locataire B'},
+  {id:'j1',t:'Sabler et repeindre les escaliers de métal',w:'w1',h:15,mat:93,book:'commun',st:'fait',date:'2026-11-12',before:'rust',after:'blue'},
+  {id:'j2',t:'Fuite au robinet du studio 1',w:'w1',h:2,mat:13,book:'manu',st:'planifié',date:'2026-12-16',before:'leak',after:null,rep:'Locataire B'},
   {id:'j3',t:'Palmiers qui touchent la toiture',w:'w2',h:16,mat:0,book:'commun',st:'fait',date:'2026-11-20',before:'palm',after:null},
-  {id:'j4',t:'Souder le métal du portail de droite',w:'w1',h:0,mat:62000,book:'commun',st:'fait',date:'2026-12-02',before:null,after:null}],
+  {id:'j4',t:'Souder le métal du portail de droite',w:'w1',h:0,mat:124,book:'commun',st:'fait',date:'2026-12-02',before:null,after:null}],
  invoices:[
-  {d:'2026-11-04',store:'Ferretería de Cóbano',it:'Peinture antirouille, pinceaux, papier sablé',amt:46500,book:'commun',by:'Manu',job:'j1'},
-  {d:'2026-12-02',store:'Soldadura Paquera',it:'Tubes de métal et soudure pour le portail de droite',amt:62000,book:'commun',by:'Mathieu',job:'j4'},
-  {d:'2026-12-06',store:'Gas Zeta Cóbano',it:'Recharge propane 25 lb, cuisinières des logements de Manu',amt:18000,book:'manu',by:'Manu',job:''},
-  {d:'2026-12-08',store:'Súper Hermosa',it:'Cadenas du portail de Manu',amt:4900,book:'manu',by:'Manu',job:''}],
+  {d:'2026-11-04',store:'Ferretería de Cóbano',it:'Peinture antirouille, pinceaux, papier sablé',amt:93,book:'commun',by:'Manu',job:'j1'},
+  {d:'2026-12-02',store:'Soldadura Paquera',it:'Tubes de métal et soudure pour le portail de droite',amt:124,book:'commun',by:'Mathieu',job:'j4'},
+  {d:'2026-12-06',store:'Gas Zeta Cóbano',it:'Recharge propane 25 lb, cuisinières des logements de Manu',amt:36,book:'manu',by:'Manu',job:''},
+  {d:'2026-12-08',store:'Súper Hermosa',it:'Cadenas du portail de Manu',amt:10,book:'manu',by:'Manu',job:''}],
  contrib:[
   {d:'2026-12-03',t:'Balai dans les escaliers, entrée et stationnement',h:2},
   {d:'2026-12-06',t:'Feuilles mortes, corridor et douche du bas',h:1.5},
@@ -268,7 +268,7 @@ V.commun=()=>{const c=commun(),cats={};D.commun.forEach(e=>cats[e.cat]=(cats[e.c
  <tfoot><tr><td colspan="5">Total</td><td class="n">${fmtC(c.t)}</td><td class="n">${fmtC(c.owM)}</td><td class="n">${fmtC(c.owT)}</td></tr></tfoot></table>
  <form class="add" id="f-commun"><label>Date<input type="date" name="d" required></label><label>Dépense<input name="t" required placeholder="Ex. : peinture porte centrale"></label>
  <label>Catégorie<select name="cat"><option>Entretien bâtisse</option><option>Portail et métal</option><option>Porte centrale</option><option>Palmiers</option><option>Eau AyA</option><option>Sécurité</option><option>Main-d’œuvre</option></select></label>
- <label>Montant en colones<input type="number" name="amt" min="1" step="1" required></label><label>Payé par<select name="by"><option value="manu">Manu</option><option value="mathieu">Mathieu</option></select></label><button class="btn">Ajouter</button></form>
+ <label>Montant en $ US<input type="number" name="amt" min="0.01" step="0.01" required></label><label>Payé par<select name="by"><option value="manu">Manu</option><option value="mathieu">Mathieu</option></select></label><button class="btn">Ajouter</button></form>
  <p class="note">Tout s’ajuste tout seul : parts, solde et catégories.</p></div>`};
 
 V.manu=()=>{const m=manuBook();return `<div class="hd"><div><h2>Livre de Manu</h2><p>Les locations, le loyer au mois et les frais propres aux logements de Manu : Internet de l’hôtel, électricité, propane, ménage, matériel, son cadenas. Ce livre ne croise jamais le livre commun, et Mathieu ne le voit pas.</p></div><span class="pill s">Manu seulement</span></div>
@@ -277,7 +277,7 @@ V.manu=()=>{const m=manuBook();return `<div class="hd"><div><h2>Livre de Manu</h
  <div class="grid2"><div class="card"><h3>Budget contre réel</h3><div class="bars">
  ${[['Frais fixes',m.fx,D.budget.fixe],['Frais variables',m.vr,D.budget.variable]].map(([n,r,b])=>`<div class="r"><span>${n}</span><span class="t"><i style="width:${Math.min(100,r/b*100)}%;background:${r>b?'var(--warn)':'var(--blue)'}"></i></span><span style="text-align:right">${fmtC(r)} / ${fmtC(b)}</span></div>`).join('')}</div>
  <p class="note">Fixe : revient chaque mois au même prix, comme l’Internet de l’hôtel. Variable : dépend du nombre de clients, comme le propane ou l’électricité.</p></div>
- <div class="card"><h3>Pourquoi deux monnaies</h3><p class="note" style="margin:0">Les clients paient en dollars US et les dépenses se font en colones. Le système les garde séparés et n’additionne jamais les deux sans un taux de change daté, à valider avec le comptable.</p></div></div>
+ <div class="card"><h3>Une seule monnaie</h3><p class="note" style="margin:0">Tout est en dollars US : loyers, locations, factures et main-d’œuvre. Une facture payée en colones est inscrite en dollars US.</p></div></div>
  <div class="card"><h3>Frais de l’hôtel</h3><table class="stack"><thead><tr><th>Date</th><th>Frais</th><th>Type</th><th class="n">Montant</th></tr></thead><tbody>${D.manu.map(e=>`<tr><td>${dfmt(e.d)}</td><td>${esc(e.t)}</td><td><span class="pill ${e.k==='fixe'?'':'w'}">${e.k}</span></td><td class="n">${fmtC(e.amt)}</td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="3">Total</td><td class="n">${fmtC(m.fx+m.vr)}</td></tr></tfoot></table></div>`};
 
@@ -297,7 +297,7 @@ V.factures=()=>`<div class="hd"><div><h2>Factures</h2><p>On prend la facture en 
  <form class="add" id="f-inv"><label>Date<input type="date" name="d" required></label><label>Magasin<input name="store" required></label><label>Achat<input name="it" required placeholder="Ex. : peinture antirouille"></label>
  <label>Pour la job<select name="job"><option value="">Frais courant, pas de job</option>${D.jobs.filter(j=>can('manu')||j.book==='commun').map(j=>`<option value="${j.id}">${esc(j.t)}</option>`).join('')}</select></label>
  <label>Livre<select name="book"><option value="commun">Commun 80/20</option>${can('manu')?'<option value="manu">Manu seul</option>':''}</select></label>
- <label>Payé par<select name="by"><option>Manu</option><option>Mathieu</option></select></label><label>Montant en colones<input type="number" name="amt" min="1" required></label><button class="btn">Ajouter la facture</button></form>
+ <label>Payé par<select name="by"><option>Manu</option><option>Mathieu</option></select></label><label>Montant en $ US<input type="number" name="amt" min="0.01" step="0.01" required></label><button class="btn">Ajouter la facture</button></form>
  <p class="note">Chaque facture dit pour quelle job elle a été achetée, pour qu’on ne se perde pas. Une facture va dans un seul livre : si un achat sert aux deux, on demande deux factures au magasin. La lecture automatique et l’export Excel seront branchés à la construction.</p></div>`;
 
 V.entretien=()=>`<div class="hd"><div><h2>Calendrier d’entretien</h2><p>Les gros travaux de l’année. Les mois encadrés sont ceux où Mathieu est sur place, d’après l’exemple : décembre à mai.</p></div></div>
