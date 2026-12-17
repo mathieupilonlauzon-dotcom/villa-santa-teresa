@@ -54,6 +54,7 @@ main{padding:30px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
   <div class="role" role="group" aria-label="Voir comme">
     <button type="button" data-role="manu">Manu<span class="lg2">, propriétaire</span></button>
     <button type="button" data-role="mathieu">Mathieu<span class="lg2">, copropriétaire</span></button>
+    <button type="button" data-role="josh">Josh<span class="lg2">, gérant</span></button>
     <button type="button" data-role="admin">Admin</button>
   </div>
 </header>
@@ -111,7 +112,7 @@ input,select,textarea{font-size:16px;border:1px solid var(--line);background:var
 .mo li{font-size:14px;margin:6px 0;list-style:none;display:flex;gap:8px;align-items:flex-start}
 .mo ul{margin:0;padding:0}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:6px}
-.who-manu{background:var(--blue)}.who-mathieu{background:var(--sun)}.who-both{background:linear-gradient(90deg,var(--blue) 50%,var(--sun) 50%)}
+.who-manu{background:var(--blue)}.who-mathieu{background:var(--sun)}.who-josh{background:var(--ok)}.who-both{background:linear-gradient(90deg,var(--blue) 50%,var(--sun) 50%)}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:0 0 14px}
 .legend span{display:flex;gap:6px;align-items:center}
 .cal3 .row{display:grid;grid-template-columns:110px repeat(14,minmax(0,1fr));gap:3px;align-items:center;margin:4px 0;font-size:13px}
@@ -128,6 +129,7 @@ table.stack tbody,.kpis{position:relative}
 {
 const LOGO_OK=true;
 const ROLES={manu:{n:'Manu',see:['tableau','reservations','manu','commun','travaux','factures','entretien','projets','contributions']},
+ josh:{n:'Josh',see:['tableau','reservations','travaux','factures','entretien','projets']},
  mathieu:{n:'Mathieu',see:['tableau','commun','travaux','factures','entretien','projets','contributions']},
  admin:{n:'Admin',see:['tableau','reservations','manu','commun','travaux','factures','entretien','projets','contributions','acces']}};
 const NAV=[['grp','Opérations'],['tableau','Tableau de bord'],['reservations','Réservations'],['travaux','Travaux et intervenants'],['entretien','Calendrier d’entretien'],['projets','Projets'],
@@ -186,7 +188,7 @@ const CAL=[
  ['Mars',[['manu','Sabler et repeindre les escaliers (1 de 2)'],['mathieu','Toiture : feuilles, plantes et palmes (1 de 2)']]],
  ['Avril',[['both','Palmiers : coupe et noix de coco'],['mathieu','Arrosage, saison sèche'],['mathieu','Bambous et branches en arrière']]],
  ['Mai',[['mathieu','Balai et feuilles, chaque 3 ou 4 jours']]],
- ['Juin',[]],['Juillet',[['manu','Mathieu absent : Manu s’occupe de l’entretien courant']]],['Août',[]],
+ ['Juin',[]],['Juillet',[['josh','Mathieu absent : Josh, le gérant, s’occupe du terrain']]],['Août',[]],
  ['Septembre',[['manu','Sabler et repeindre les escaliers (2 de 2)']]],['Octobre',[]],
  ['Novembre',[['both','Peinture de la porte centrale']]],
  ['Décembre',[['mathieu','Toiture : feuilles et palmes (2 de 2)'],['mathieu','Balai et feuilles, chaque 3 ou 4 jours']]]];
@@ -212,6 +214,7 @@ function manuBook(){const rev=D.bookings.filter(b=>b.st!=='demande').reduce((s,b
  dep=D.rentals.filter(r=>!r.back).reduce((s,r)=>s+r.depot,0),fx=D.manu.filter(e=>e.k==='fixe').reduce((s,e)=>s+e.amt,0),vr=D.manu.filter(e=>e.k==='variable').reduce((s,e)=>s+e.amt,0);
  return{rev,eq,dep,fx,vr}}
 const can=v=>ROLES[role].see.includes(v);
+const ops=()=>role!=='mathieu';
 
 /* ---------- vues ---------- */
 const V={};
@@ -219,9 +222,9 @@ V.tableau=()=>{const c=commun(),m=manuBook(),up=D.bookings.filter(b=>b.st!=='pay
  return `<div class="hd"><div><h2>Bonjour ${ROLES[role].n}.</h2><p>Ce qui demande ton attention à Blue Zone cette semaine.</p></div></div>
  <div class="kpis">
  ${can('manu')?`<div class="kpi hi"><small>Revenus de Manu, décembre</small><b>${fmtU(m.rev+D.lease.rent)}</b><span>Courts séjours ${fmtU(m.rev)} + loyer mensuel ${fmtU(D.lease.rent)}</span></div>`:''}
- <div class="kpi"><small>Frais communs, cet automne</small><b>${fmtC(c.t)}</b><span>Partagés 80 % Manu, 20 % Mathieu</span></div>
- <div class="kpi"><small>Solde entre vous deux</small><b>${fmtC(Math.abs(c.bal))}</b><span>${c.bal>=0?'Manu doit à Mathieu':'Mathieu doit à Manu'}</span></div>
- ${(()=>{const js=D.jobs.filter(j=>j.st!=='fait'&&(can('manu')||j.book==='commun'));return `<div class="kpi"><small>Travaux en cours</small><b>${js.length}</b><span>${esc(js.map(j=>j.t).join(', ')||'Aucun pour l’instant')}</span></div>`})()}
+ ${can('commun')?`<div class="kpi"><small>Frais communs, cet automne</small><b>${fmtC(c.t)}</b><span>Partagés 80 % Manu, 20 % Mathieu</span></div>
+ <div class="kpi"><small>Solde entre vous deux</small><b>${fmtC(Math.abs(c.bal))}</b><span>${c.bal>=0?'Manu doit à Mathieu':'Mathieu doit à Manu'}</span></div>`:''}
+ ${(()=>{const js=D.jobs.filter(j=>j.st!=='fait'&&(ops()||j.book==='commun'));return `<div class="kpi"><small>Travaux en cours</small><b>${js.length}</b><span>${esc(js.map(j=>j.t).join(', ')||'Aucun pour l’instant')}</span></div>`})()}
  </div>
  <div class="grid2">
  ${can('reservations')?`<div class="card"><h3>Prochaines arrivées</h3><table class="stack"><thead><tr><th>Locataire</th><th>Logement</th><th>Dates</th><th>État</th></tr></thead><tbody>
@@ -229,19 +232,19 @@ V.tableau=()=>{const c=commun(),m=manuBook(),up=D.bookings.filter(b=>b.st!=='pay
  <div class="card"><h3>À faire</h3><table class="stack"><thead><tr><th>Quoi</th><th>Qui</th><th>Quand</th></tr></thead><tbody>
  <tr><td>Feuilles mortes, balai et toiture</td><td>Mathieu Pilon</td><td>Décembre</td></tr>
  <tr><td>Soumission pour les clôtures des murets</td><td>Manu et Mathieu</td><td>À planifier</td></tr>
- ${can('manu')?'<tr><td>Robinet qui fuit, studio 1</td><td>Manu (José R.)</td><td>16 déc.</td></tr><tr><td>Répondre à la demande de Locataire E</td><td>Manu</td><td>Aujourd’hui</td></tr>':''}</tbody></table></div>
+ ${ops()?'<tr><td>Robinet qui fuit, studio 1</td><td>Josh, gérant (José R.)</td><td>16 déc.</td></tr><tr><td>Répondre à la demande de Locataire E</td><td>Josh, gérant</td><td>Aujourd’hui</td></tr>':''}</tbody></table></div>
  </div>`};
 const unitN=k=>esc((D.units.find(u=>u.k===k)||{}).n||k);
 const stPill=s=>`<span class="pill ${s==='payée'?'ok':s==='demande'?'w':s==='acompte'?'s':''}">${s==='acompte'?'acompte reçu':s}</span>`;
 
 V.reservations=()=>{const days=[...Array(14)].map((_,i)=>{const d=new Date(2026,11,15+i);return d});
  const cell=(u,d)=>{if(u==='lt')return 'b';const t=+d;const b=D.bookings.find(x=>x.u===u&&t>=+new Date(x.a+'T00:00')&&t<+new Date(x.b+'T00:00'));return u==='s2'?'x':b?(b.st==='demande'?'p':'b'):''};
- return `<div class="hd"><div><h2>Réservations</h2><p>Les demandes arrivent du site. Manu confirme les dates, puis le locataire paie l’acompte. Le 4½ du rez-de-chaussée est loué au mois. Le studio 2 sert d’entrepôt et n’est pas loué.</p></div></div>
+ return `<div class="hd"><div><h2>Réservations</h2><p>Les demandes arrivent du site. Josh, le gérant, confirme les dates, puis le locataire paie l’acompte. Le 4½ du rez-de-chaussée est loué au mois. Le studio 2 sert d’entrepôt et n’est pas loué.</p></div></div>
  <div class="card"><h3>Les 14 prochains jours</h3><div class="scroll"><div class="cal3" style="min-width:640px">
  <div class="row"><span></span>${days.map(d=>`<span class="h">${d.getDate()}</span>`).join('')}</div>
  ${D.units.map(u=>`<div class="row"><span>${esc(u.n.split(' (')[0])}</span>${days.map(d=>`<span class="c ${cell(u.k,d)}"></span>`).join('')}</div>`).join('')}
  </div></div><div class="legend" style="margin-top:12px"><span><i class="dot" style="background:var(--blue)"></i>Confirmée ou louée au mois</span><span><i class="dot" style="background:var(--sun)"></i>Demande à confirmer</span><span><i class="dot" style="background:var(--line)"></i>Pas en location</span></div></div>
- <div class="card"><h3>Location au mois</h3><table class="stack"><thead><tr><th>Locataire</th><th>Logement</th><th>Depuis</th><th class="n">Loyer</th><th>Ménage</th></tr></thead><tbody><tr><td>${esc(D.lease.who)}</td><td>${unitN(D.lease.u)}</td><td>${dfmt(D.lease.since)}</td><td class="n">${fmtU(D.lease.rent)} / mois</td><td>Fait par le locataire</td></tr></tbody></table><p class="note">Le loyer est suivi chaque mois à partir de l’avis de virement. Livre de Manu seulement.</p></div>
+ ${can('manu')?`<div class="card"><h3>Location au mois</h3><table class="stack"><thead><tr><th>Locataire</th><th>Logement</th><th>Depuis</th><th class="n">Loyer</th><th>Ménage</th></tr></thead><tbody><tr><td>${esc(D.lease.who)}</td><td>${unitN(D.lease.u)}</td><td>${dfmt(D.lease.since)}</td><td class="n">${fmtU(D.lease.rent)} / mois</td><td>Fait par le locataire</td></tr></tbody></table><p class="note">Le loyer est suivi chaque mois à partir de l’avis de virement. Livre de Manu seulement.</p></div>`:''}
  <div class="card"><h3>Courts séjours</h3><table class="stack"><thead><tr><th>Locataire</th><th>Logement</th><th>Arrivée</th><th>Départ</th><th>Source</th><th class="n">Total</th><th class="n">Reçu</th><th>État</th><th></th></tr></thead><tbody>
  ${D.bookings.map((b,i)=>`<tr><td>${esc(b.who)}</td><td>${unitN(b.u)}</td><td>${dfmt(b.a)}</td><td>${dfmt(b.b)}</td><td>${esc(b.src)}</td><td class="n">${fmtU(b.total)}</td><td class="n">${fmtU(b.dep)}</td><td>${stPill(b.st)}</td><td>${b.st==='demande'?`<button class="btn g" data-ok="${i}">Confirmer</button>`:''}</td></tr>`).join('')}</tbody></table>
  <p class="note">Confirmer envoie au locataire le lien de paiement de l’acompte et, 24 h avant l’arrivée, les codes et les règlements. À brancher.</p></div>
@@ -282,7 +285,7 @@ V.manu=()=>{const m=manuBook();return `<div class="hd"><div><h2>Livre de Manu</h
  <tfoot><tr><td colspan="3">Total</td><td class="n">${fmtC(m.fx+m.vr)}</td></tr></tfoot></table></div>`};
 
 V.travaux=()=>`<div class="hd"><div><h2>Travaux et intervenants</h2><p>Chaque job a son intervenant, ses heures à son tarif, son matériel, ses photos avant et après, et le livre qui la paie.</p></div></div>
- ${D.jobs.filter(j=>can('manu')||j.book==='commun').map(j=>{const w=D.workers.find(x=>x.id===j.w),lab=j.h*w.rate;return `<div class="card"><div class="hd" style="margin-bottom:12px"><div><h3 style="margin:0">${esc(j.t)}</h3><p>${dfmt(j.date)}${j.rep?' · signalé par '+esc(j.rep):''}</p></div><span>${j.st==='fait'?'<span class="pill ok">fait</span>':'<span class="pill w">'+j.st+'</span>'} <span class="pill">${j.book==='commun'?'Livre commun 80/20':'Livre de Manu'}</span></span></div>
+ ${D.jobs.filter(j=>ops()||j.book==='commun').map(j=>{const w=D.workers.find(x=>x.id===j.w),lab=j.h*w.rate;return `<div class="card"><div class="hd" style="margin-bottom:12px"><div><h3 style="margin:0">${esc(j.t)}</h3><p>${dfmt(j.date)}${j.rep?' · signalé par '+esc(j.rep):''}</p></div><span>${j.st==='fait'?'<span class="pill ok">fait</span>':'<span class="pill w">'+j.st+'</span>'} <span class="pill">${j.book==='commun'?'Livre commun 80/20':'Livre de Manu'}</span></span></div>
  <div class="grid2"><div><table><tbody><tr><td>Intervenant</td><td><b>${esc(w.n)}</b>, ${esc(w.job)}</td></tr><tr><td>Téléphone et WhatsApp</td><td>${esc(w.tel)}</td></tr><tr><td>Tarif</td><td>${fmtC(w.rate)} de l’heure</td></tr>
  <tr><td>Heures</td><td><input type="number" min="0" step="0.5" value="${j.h}" data-h="${j.id}" aria-label="Heures" style="max-width:110px"></td></tr>
  <tr><td>Main-d’œuvre</td><td><b id="lab-${j.id}">${fmtC(lab)}</b></td></tr><tr><td>Matériel, avec facture</td><td>${fmtC(j.mat)}</td></tr>
@@ -293,15 +296,15 @@ V.travaux=()=>`<div class="hd"><div><h2>Travaux et intervenants</h2><p>Chaque jo
 V.factures=()=>`<div class="hd"><div><h2>Factures</h2><p>On prend la facture en photo. La date, le magasin, l’achat et le montant s’inscrivent, et l’image originale est gardée telle quelle.</p></div><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Ajouter une facture<input type="file" accept="image/*" id="inv-in" hidden></label></div>
  <div id="inv-prev"></div>
  <div class="card"><h3>Registre des factures</h3><table class="stack"><thead><tr><th>Date</th><th>Magasin</th><th>Achat</th><th>Pour la job</th><th>Livre</th><th>Payé par</th><th class="n">Montant</th></tr></thead><tbody>
- ${D.invoices.filter(f=>can('manu')||f.book==='commun').sort((a,b)=>a.d<b.d?-1:1).map(f=>{const j=D.jobs.find(x=>x.id===f.job);return `<tr><td>${dfmt(f.d)}</td><td>${esc(f.store)}</td><td>${esc(f.it)}</td><td>${j?esc(j.t):'<span class="note">Frais courant</span>'}</td><td><span class="pill">${f.book==='commun'?'Commun 80/20':'Manu seul'}</span></td><td>${esc(f.by)}</td><td class="n">${fmtC(f.amt)}</td></tr>`}).join('')}</tbody></table>
+ ${D.invoices.filter(f=>ops()||f.book==='commun').sort((a,b)=>a.d<b.d?-1:1).map(f=>{const j=D.jobs.find(x=>x.id===f.job);return `<tr><td>${dfmt(f.d)}</td><td>${esc(f.store)}</td><td>${esc(f.it)}</td><td>${j?esc(j.t):'<span class="note">Frais courant</span>'}</td><td><span class="pill">${f.book==='commun'?'Commun 80/20':'Manu seul'}</span></td><td>${esc(f.by)}</td><td class="n">${fmtC(f.amt)}</td></tr>`}).join('')}</tbody></table>
  <form class="add" id="f-inv"><label>Date<input type="date" name="d" required></label><label>Magasin<input name="store" required></label><label>Achat<input name="it" required placeholder="Ex. : peinture antirouille"></label>
- <label>Pour la job<select name="job"><option value="">Frais courant, pas de job</option>${D.jobs.filter(j=>can('manu')||j.book==='commun').map(j=>`<option value="${j.id}">${esc(j.t)}</option>`).join('')}</select></label>
- <label>Livre<select name="book"><option value="commun">Commun 80/20</option>${can('manu')?'<option value="manu">Manu seul</option>':''}</select></label>
+ <label>Pour la job<select name="job"><option value="">Frais courant, pas de job</option>${D.jobs.filter(j=>ops()||j.book==='commun').map(j=>`<option value="${j.id}">${esc(j.t)}</option>`).join('')}</select></label>
+ <label>Livre<select name="book"><option value="commun">Commun 80/20</option>${ops()?'<option value="manu">Manu seul</option>':''}</select></label>
  <label>Payé par<select name="by"><option>Manu</option><option>Mathieu</option></select></label><label>Montant en $ US<input type="number" name="amt" min="0.01" step="0.01" required></label><button class="btn">Ajouter la facture</button></form>
  <p class="note">Chaque facture dit pour quelle job elle a été achetée, pour qu’on ne se perde pas. Une facture va dans un seul livre : si un achat sert aux deux, on demande deux factures au magasin. La lecture automatique et l’export Excel seront branchés à la construction.</p></div>`;
 
 V.entretien=()=>`<div class="hd"><div><h2>Calendrier d’entretien</h2><p>Les gros travaux de l’année. Les mois encadrés sont ceux où Mathieu est sur place, d’après l’exemple : décembre à mai.</p></div></div>
- <div class="legend"><span><i class="dot who-manu"></i>Manu</span><span><i class="dot who-mathieu"></i>Mathieu</span><span><i class="dot who-both"></i>Ensemble, 80/20</span></div>
+ <div class="legend"><span><i class="dot who-manu"></i>Manu</span><span><i class="dot who-mathieu"></i>Mathieu</span><span><i class="dot who-josh"></i>Josh, gérant</span><span><i class="dot who-both"></i>Ensemble, 80/20</span></div>
  <div class="cal">${CAL.map(([m,ts],i)=>`<div class="mo ${HERE.includes(i)?'here':''}"><h4>${m}${HERE.includes(i)?'<small>Mathieu ici</small>':''}</h4><ul>${ts.length?ts.map(([w,t])=>`<li><i class="dot who-${w}"></i>${esc(t)}</li>`).join(''):'<li class="note" style="margin:0">Rien de prévu</li>'}</ul></div>`).join('')}</div>
  <p class="note">Les mois sont des exemples, à fixer ensemble.</p>`;
 
@@ -314,11 +317,11 @@ V.contributions=()=>{const h=D.contrib.reduce((s,c)=>s+c.h,0);return `<div class
  <div class="card"><table class="stack"><thead><tr><th>Date</th><th>Tâche</th><th class="n">Durée</th></tr></thead><tbody>${[...D.contrib].sort((a,b)=>a.d<b.d?1:-1).map(c=>`<tr><td>${dfmt(c.d)}</td><td>${esc(c.t)}</td><td class="n">${c.h.toLocaleString('fr-CA')} h</td></tr>`).join('')}</tbody></table>
  <form class="add" id="f-contrib"><label>Date<input type="date" name="d" required></label><label style="grid-column:span 2">Tâche<input name="t" required placeholder="Ex. : feuilles sur la toiture"></label><label>Heures<input type="number" name="h" min="0.5" step="0.5" required></label><button class="btn">Ajouter</button></form></div>`};
 
-V.acces=()=>`<div class="hd"><div><h2>Accès et rôles</h2><p>Qui voit quoi. Pendant la construction, Mathieu est l’admin. Ensuite, chacun reçoit son accès et les codes changent.</p></div></div>
- <div class="card scroll"><table><thead><tr><th>Section</th><th>Manu</th><th>Mathieu</th><th>Locataire</th></tr></thead><tbody>
- ${[['Réservations et calendrier','oui','non','ses dates'],['Livre de Manu','oui','non','non'],['Livre commun 80/20','oui','oui','non'],['Travaux et photos','tout','travaux communs','signaler un problème'],['Factures','toutes','communes seulement','non'],['Calendrier d’entretien','oui','oui','non'],['Carnet de Mathieu','oui, lecture','oui','non']].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c==='oui'||c==='tout'||c==='toutes'?'<span class="pill ok">'+c+'</span>':c==='non'?'<span class="pill">non</span>':esc(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+V.acces=()=>`<div class="hd"><div><h2>Accès et rôles</h2><p>Qui voit quoi. Josh est le gérant des logements en location et du terrain pour Manu. Pendant la construction, Mathieu est l’admin. Ensuite, chacun reçoit son accès et les codes changent.</p></div></div>
+ <div class="card scroll"><table><thead><tr><th>Section</th><th>Manu</th><th>Mathieu</th><th>Josh, gérant</th><th>Locataire</th></tr></thead><tbody>
+ ${[['Réservations et calendrier','oui','non','courts séjours','ses dates'],['Livre de Manu','oui','non','non','non'],['Livre commun 80/20','oui','oui','non','non'],['Travaux et photos','tout','travaux communs','tout','signaler un problème'],['Factures','toutes','communes seulement','entrer les factures','non'],['Calendrier d’entretien','oui','oui','oui','non'],['Carnet de Mathieu','oui, lecture','oui','non','non']].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c==='oui'||c==='tout'||c==='toutes'?'<span class="pill ok">'+c+'</span>':c==='non'?'<span class="pill">non</span>':esc(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-function locked(){return `<div class="card lock"><div><b>Cette section est au livre de Manu.</b><p class="note">Elle n’apparaît pas dans l’accès de Mathieu.</p></div></div>`}
+function locked(){return `<div class="card lock"><div><b>Cette section n’est pas dans ton accès.</b><p class="note">Change de rôle en haut pour la voir.</p></div></div>`}
 
 /* ---------- rendu ---------- */
 function nav(cur){side.innerHTML=NAV.filter(([k],i,a)=>k==='grp'?a.slice(i+1).findIndex(x=>x[0]==='grp')!==0&&a.slice(i+1).some((x,j,r)=>{const e=r.findIndex(y=>y[0]==='grp');return (e<0||j<e)&&x[0]!=='grp'&&can(x[0])}):can(k)).map(([k,l])=>k==='grp'?`<div class="grp">${l}</div>`:`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}${k==='reservations'?`<i>${D.bookings.filter(b=>b.st==='demande').length||''}</i>`:''}</a>`).join('').replace(/<i><\/i>/g,'');}
