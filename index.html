@@ -30,7 +30,7 @@ a{color:inherit}
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><meta property="og:image" content="https://blue-zone-playa-hermosa.vercel.app/img/blue-zone-logo-carre.png"><style id="bz-mobile">@media(max-width:900px){.nav{padding:16px 18px!important}.nav ul{display:none!important}.nav .btn{padding:10px 16px!important}.hero{height:auto!important;min-height:100vh}.hero>.wrap{position:relative!important;bottom:auto!important;padding-top:10px;padding-bottom:40px}}</style><link rel="stylesheet" href="bz2s.css">
 <style>
 .hero{position:relative;height:960px;color:#fff;overflow:hidden;background:var(--navy)}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05)}.hero:after{content:"";position:absolute;inset:0 0 auto 0;height:260px;background:linear-gradient(rgba(7,30,61,.45),rgba(7,30,61,0));pointer-events:none}.hero>.nav,.hero>.wrap{z-index:2}.nav{align-items:flex-start!important}.nav .bz-right,.nav .bz-links{margin-top:34px!important}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05)}.hero:after{content:"";position:absolute;inset:0 0 auto 0;height:260px;background:linear-gradient(rgba(7,30,61,.45),rgba(7,30,61,0));pointer-events:none}.hero>.nav,.hero>.wrap{z-index:2}.bz-hero-brand{position:absolute;left:50%;top:clamp(120px,17vh,190px);transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}.bz-hb-card{background:#fff;border-radius:40px;padding:22px 34px;box-shadow:0 24px 70px rgba(7,30,61,.35);display:block}.bz-hero-brand .bz-brand-logo{display:block;width:clamp(240px,34vw,560px);height:auto}.bz-hero-brand .bz-brand-sub{background:#0B3563;color:#fff;padding:9px 20px;border-radius:999px;font-weight:600;font-size:clamp(14px,1.4vw,19px);letter-spacing:.03em;white-space:nowrap;box-shadow:0 10px 30px rgba(7,30,61,.3)}@media(max-width:900px){.bz-hero-brand{position:relative;left:auto;top:auto;transform:none;margin:8px auto 28px;width:max-content}.bz-hero-brand .bz-brand-logo{width:min(72vw,380px)}.bz-hb-card{border-radius:28px;padding:14px 20px}}
 .hero h1,.hero .nav{text-shadow:0 2px 18px rgba(7,30,61,.55)}
 .hero .sub{display:inline-block;background:#0B3563;color:#fff;border-radius:22px;padding:18px 24px}
 .nav{position:relative;display:flex;justify-content:space-between;align-items:center;padding:30px 64px}
@@ -150,10 +150,12 @@ h2,h3{overflow-wrap:break-word}[style*="font:800 46px"]{font-size:34px!important
 <header class="hero">
 <img src="img/hero.jpg" alt="Un surfeur marche sur la plage de Playa Hermosa sous le soleil">
 <nav class="nav">
-<a href="#" class="bz-brand" style="text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:none"><span style="background:#fff;border-radius:24px;padding:10px 18px;display:inline-flex;align-items:center;box-shadow:0 10px 34px rgba(7,30,61,.3)"><img src="img/blue-zone-logo.png" alt="Blue Zone — Playa Hermosa, Costa Rica" class="bz-brand-logo" style="height:112px;width:auto;display:block"></span><span class="bz-brand-sub" style="background:#0B3563;color:#fff;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px;letter-spacing:.02em;white-space:nowrap">Playa Hermosa · Costa Rica</span></a>
+<span class="bz-nav-spacer" aria-hidden="true" style="width:1px;flex:none"></span>
+
 <ul><li><a href="#residences">Résidences</a></li><li><a href="#tarifs">Tarifs</a></li><li><a href="#zones">Les Blue Zones</a></li><li><a href="#hotel">L’hôtel</a></li><li><a href="#quartier">Le quartier</a></li><li><a href="#galerie">Galerie</a></li><li><a href="#jeu">Le jeu</a></li><li><a href="#village">Le village</a></li><li><a href="venir.html">Venir ici</a></li><li><a href="back-end.html">Back-end</a></li></ul>
 <span data-langsw></span><a class="btn" href="#reserver" style="padding:14px 24px">Réserver</a>
 </nav>
+<div class="bz-hero-brand"><span class="bz-hb-card"><img src="img/blue-zone-logo.png" alt="Blue Zone — Playa Hermosa, Costa Rica" class="bz-brand-logo"></span><span class="bz-brand-sub">Playa Hermosa · Costa Rica</span></div>
 <div class="wrap" style="position:absolute;left:0;right:0;bottom:60px">
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0">Blue Zone, Playa Hermosa, Costa Rica</h1>
 <form class="bar qb" id="qbar">
