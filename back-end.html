@@ -128,11 +128,11 @@ table.stack tbody,.kpis{position:relative}
 <script>
 {
 const LOGO_OK=true;
-const ROLES={manu:{n:'Manu',see:['tableau','reservations','manu','commun','travaux','factures','entretien','projets','contributions']},
- josh:{n:'Josh',see:['tableau','reservations','travaux','factures','entretien','projets']},
+const ROLES={manu:{n:'Manu',see:['tableau','reservations','contrats','manu','commun','travaux','factures','entretien','projets','contributions']},
+ josh:{n:'Josh',see:['tableau','reservations','contrats','travaux','factures','entretien','projets']},
  mathieu:{n:'Mathieu',see:['tableau','commun','travaux','factures','entretien','projets','contributions']},
- admin:{n:'Admin',see:['tableau','reservations','manu','commun','travaux','factures','entretien','projets','contributions','acces']}};
-const NAV=[['grp','Opérations'],['tableau','Tableau de bord'],['reservations','Réservations'],['travaux','Travaux et intervenants'],['entretien','Calendrier d’entretien'],['projets','Projets'],
+ admin:{n:'Admin',see:['tableau','reservations','contrats','manu','commun','travaux','factures','entretien','projets','contributions','acces']}};
+const NAV=[['grp','Opérations'],['tableau','Tableau de bord'],['reservations','Réservations'],['contrats','Bail et contrat'],['travaux','Travaux et intervenants'],['entretien','Calendrier d’entretien'],['projets','Projets'],
  ['grp','Comptabilité'],['commun','Livre commun 80/20'],['manu','Livre de Manu'],['factures','Factures'],['contributions','Carnet de Mathieu'],['grp','Système'],['acces','Accès et rôles']];
 const fmtC=n=>(Math.round(n*100)/100).toLocaleString('fr-CA',{maximumFractionDigits:2})+' $ US';
 const fmtU=n=>Math.round(n).toLocaleString('fr-CA')+' $ US';
@@ -284,6 +284,13 @@ V.manu=()=>{const m=manuBook();return `<div class="hd"><div><h2>Livre de Manu</h
  <div class="card"><h3>Frais de l’hôtel</h3><table class="stack"><thead><tr><th>Date</th><th>Frais</th><th>Type</th><th class="n">Montant</th></tr></thead><tbody>${D.manu.map(e=>`<tr><td>${dfmt(e.d)}</td><td>${esc(e.t)}</td><td><span class="pill ${e.k==='fixe'?'':'w'}">${e.k}</span></td><td class="n">${fmtC(e.amt)}</td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="3">Total</td><td class="n">${fmtC(m.fx+m.vr)}</td></tr></tfoot></table></div>`};
 
+V.contrats=()=>{const C=[
+ {k:'sejour',t:'Contrat de séjour de courte durée',who:'Studio et 4½ à la nuit, 2 nuits minimum',f:'Blue_Zone_Contrat_sejour_courte_duree',pts:['Hébergement touristique (Loi 9742), pas un bail','Prix à la nuit, ménage, matériel et IVA 13 %','Acompte de 30 % après confirmation, solde avant l’arrivée','Annulation proposée : 14 jours et plus, remboursé ; 7 à 13 jours, 50 % ; moins de 7, rien','Dépôt de 500 $ US par carte pour le matériel','Règles de la maison et caméras dans les aires communes seulement']},
+ {k:'bail',t:'Bail d’habitation au mois',who:'Le 4½ du rez-de-chaussée, à long terme',f:'Blue_Zone_Bail_4_et_demi_au_mois',manu:true,pts:['Loi 7527 : durée minimale de 3 ans, même payé au mois','Loyer 1 700 $ US par mois, payable aussi en colones au taux de la Banque centrale','Loyer en dollars US : pas d’augmentation pendant le bail (à confirmer par l’avocat)','Dépôt de garantie d’un mois','Pas de sous-location ni d’Airbnb, visites avec 24 h d’avis','Inventaire et photos en annexe']}];
+ return `<div class="hd"><div><h2>Bail et contrat</h2><p>Les modèles à remplir pour chaque location. Ils sont à faire relire par un avocat costaricien et à signer en espagnol.</p></div></div>
+ <div class="grid2">${C.filter(c=>!c.manu||can('manu')).map(c=>`<div class="card"><h3>${c.t}</h3><p class="note" style="margin:-6px 0 12px">${c.who}</p><ul style="margin:0 0 16px;padding-left:20px">${c.pts.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="contrats/${c.f}.pdf" target="_blank" rel="noopener">Ouvrir (PDF)</a><a class="btn g" style="text-decoration:none;display:inline-flex;align-items:center" href="contrats/${c.f}.docx" download>Télécharger le Word</a></div></div>`).join('')}</div>
+ ${can('manu')?'':'<p class="note">Le bail du 4½ au mois est au livre de Manu : il n’apparaît pas ici.</p>'}`};
 V.travaux=()=>`<div class="hd"><div><h2>Travaux et intervenants</h2><p>Chaque job a son intervenant, ses heures à son tarif, son matériel, ses photos avant et après, et le livre qui la paie.</p></div></div>
  ${D.jobs.filter(j=>ops()||j.book==='commun').map(j=>{const w=D.workers.find(x=>x.id===j.w),lab=j.h*w.rate;return `<div class="card"><div class="hd" style="margin-bottom:12px"><div><h3 style="margin:0">${esc(j.t)}</h3><p>${dfmt(j.date)}${j.rep?' · signalé par '+esc(j.rep):''}</p></div><span>${j.st==='fait'?'<span class="pill ok">fait</span>':'<span class="pill w">'+j.st+'</span>'} <span class="pill">${j.book==='commun'?'Livre commun 80/20':'Livre de Manu'}</span></span></div>
  <div class="grid2"><div><table><tbody><tr><td>Intervenant</td><td><b>${esc(w.n)}</b>, ${esc(w.job)}</td></tr><tr><td>Téléphone et WhatsApp</td><td>${esc(w.tel)}</td></tr><tr><td>Tarif</td><td>${fmtC(w.rate)} de l’heure</td></tr>
@@ -319,7 +326,7 @@ V.contributions=()=>{const h=D.contrib.reduce((s,c)=>s+c.h,0);return `<div class
 
 V.acces=()=>`<div class="hd"><div><h2>Accès et rôles</h2><p>Qui voit quoi. Josh est le gérant des logements en location et du terrain pour Manu. Pendant la construction, Mathieu est l’admin. Ensuite, chacun reçoit son accès et les codes changent.</p></div></div>
  <div class="card scroll"><table><thead><tr><th>Section</th><th>Manu</th><th>Mathieu</th><th>Josh, gérant</th><th>Locataire</th></tr></thead><tbody>
- ${[['Réservations et calendrier','oui','non','courts séjours','ses dates'],['Livre de Manu','oui','non','non','non'],['Livre commun 80/20','oui','oui','non','non'],['Travaux et photos','tout','travaux communs','tout','signaler un problème'],['Factures','toutes','communes seulement','entrer les factures','non'],['Calendrier d’entretien','oui','oui','oui','non'],['Carnet de Mathieu','oui, lecture','oui','non','non']].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c==='oui'||c==='tout'||c==='toutes'?'<span class="pill ok">'+c+'</span>':c==='non'?'<span class="pill">non</span>':esc(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ ${[['Réservations et calendrier','oui','non','courts séjours','ses dates'],['Livre de Manu','oui','non','non','non'],['Livre commun 80/20','oui','oui','non','non'],['Travaux et photos','tout','travaux communs','tout','signaler un problème'],['Factures','toutes','communes seulement','entrer les factures','non'],['Calendrier d’entretien','oui','oui','oui','non'],['Bail et contrat','les deux','non','contrat court séjour','le sien, signé'],['Carnet de Mathieu','oui, lecture','oui','non','non']].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c==='oui'||c==='tout'||c==='toutes'?'<span class="pill ok">'+c+'</span>':c==='non'?'<span class="pill">non</span>':esc(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 function locked(){return `<div class="card lock"><div><b>Cette section n’est pas dans ton accès.</b><p class="note">Change de rôle en haut pour la voir.</p></div></div>`}
 
