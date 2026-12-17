@@ -32,7 +32,7 @@
   var money = function (n) { return n.toLocaleString('fr-CA') + ' $'; };
   var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
   var fromIso = function (v) { if (!v) return null; var p = v.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
-  var nights = function () { return S.a && S.b ? Math.round((S.b - S.a) / DAY) : 0; };
+  var nights = function () { if (!S.a || !S.b) return 0; var n = Math.round((S.b - S.a) / DAY); return n >= UNITS[S.unit].min ? n : 0; };
 
   /* ---------- calendrier ---------- */
   function monthHtml(first) {
@@ -83,15 +83,14 @@
   }
   function dueNow(q) { return S.amt === 'full' ? q.total : Math.round(q.total * PAY.depositPct / 100); }
   function payBoxHtml(q) {
-    var ref = 'BZ-' + (S.a ? iso(S.a).replace(/-/g, '') : '') + '-' + (($('#r-nom').value || '').trim().split(/\s+/).pop() || 'NOM').toUpperCase().replace(/[^A-Z]/g, '');
+    var ref = 'BZ-' + (S.a ? iso(S.a).replace(/-/g, '') : '') + '-' + (($('#r-nom').value || '').trim().split(/\s+/).pop() || 'NOM').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
     if (S.pay === 'card') {
-      var h = '<p>' + ico('credit-card') + 'Visa ou Mastercard, par un lien sécurisé. Paie seulement après la confirmation de tes dates.</p>';
-      if (PAY.demo) h += '<p class="note">Lien de démonstration, aucun paiement réel.</p>';
-      if (PAY.cardLink) h += '<a class="btn sm" href="' + PAY.cardLink + '" target="_blank" rel="noopener">' + ico('lock-simple') + 'Payer par carte</a>';
+      var h = '<p>' + ico('credit-card') + '<span>Visa, Mastercard ou American Express, par un lien sécurisé.</span> <span>Tu reçois le lien quand les propriétaires confirment tes dates. Rien n’est payé avant.</span></p>';
+      if (PAY.demo) h += '<p class="note">Exemple fictif pour la maquette.</p>';
       return h;
     }
     var b = PAY.bank, rows = [['Titulaire', b.holder], ['Banque', b.bank], ['IBAN', b.iban], ['SWIFT', b.swift]].filter(function (r) { return r[1]; });
-    var h2 = '<p>' + ico('bank') + 'Paie seulement après la confirmation de tes dates. Écris cette référence dans ton virement :</p><dl><div><dt>Référence</dt><dd>' + ref + '</dd></div>';
+    var h2 = '<p>' + ico('bank') + '<span>Paie seulement après la confirmation de tes dates.</span> <span>Écris cette référence dans ton virement :</span></p><dl><div><dt>Référence</dt><dd>' + ref + '</dd></div>';
     if (rows.length) h2 += rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
     return h2 + '</dl>' + (PAY.demo ? '<p class="note">Exemple fictif pour la maquette.</p>' : '') + (rows.length ? '' : '<p class="note">Les coordonnées bancaires t’arrivent avec la confirmation.</p>');
   }
@@ -99,6 +98,7 @@
     var due = $('#s-due'); if (!due) return;
     var U = UNITS[S.unit], ap = (U.approx ? '~' : '');
     due.hidden = !q.n;
+    $('#s-due span').textContent = S.amt === 'full' ? 'Total à payer' : 'Acompte pour bloquer';
     $('#s-due-amt').textContent = ap + money(dueNow(q));
     var d = $('#amt-dep'), f = $('#amt-full');
     if (d) { d.textContent = ap + money(Math.round(q.total * PAY.depositPct / 100)); f.textContent = ap + money(q.total); }
@@ -119,7 +119,7 @@
     var fine = 'Prix en dollars US. Frais de ménage à confirmer. Rien n’est payé maintenant : tu paies l’acompte quand les propriétaires confirment tes dates.';
     if (q.extras) fine += ' Matériel : dépôt de 500 $ par carte, rendu au retour.';
     if (q.n >= 7) fine += ' Long séjour : demande le tarif à la semaine ou au mois, plus avantageux.';
-    $('#s-fine').textContent = fine;
+    $('#s-fine').innerHTML = fine.replace(/\. /g, '.\u0001').split('\u0001').map(function (x) { return '<span>' + x + '</span>'; }).join(' ');
     $('#cal-msg').textContent = msg || (q.n ? q.n + ' nuits, du ' + fmtD.format(S.a) + ' au ' + fmtD.format(S.b) + '.' : (S.a ? 'Choisis maintenant ton départ.' : 'Choisis ta date d’arrivée.'));
     // synchronise la barre du haut et les boutons radio
     var qa = $('#q-a'), qb = $('#q-b'), qu = $('#q-unit');
@@ -155,8 +155,8 @@
     var qa = $('#q-a'), qb = $('#q-b');
     qa.min = iso(today);
     $('#q-unit').addEventListener('change', function () { setUnit(this.value); });
-    qa.addEventListener('change', function () { var d = fromIso(qa.value); if (d && d >= today) { S.a = d; if (S.b && S.b <= d) S.b = null; view = new Date(d.getFullYear(), d.getMonth(), 1); render(); } });
-    qb.addEventListener('change', function () { var d = fromIso(qb.value); if (d && S.a && Math.round((d - S.a) / DAY) >= UNITS[S.unit].min) { S.b = d; render(); } else { qb.value = ''; } });
+    qa.addEventListener('change', function () { var d = fromIso(qa.value); if (d && d >= today) { S.a = d; var m = ''; if (S.b && Math.round((S.b - d) / DAY) < UNITS[S.unit].min) { S.b = null; m = 'Le séjour minimum est de ' + UNITS[S.unit].min + ' nuits. Choisis un départ plus tard.'; } view = new Date(d.getFullYear(), d.getMonth(), 1); render(m); } });
+    qb.addEventListener('change', function () { var d = fromIso(qb.value); if (d && S.a && Math.round((d - S.a) / DAY) >= UNITS[S.unit].min) { S.b = d; render(); } else { S.b = null; render(S.a ? 'Le séjour minimum est de ' + UNITS[S.unit].min + ' nuits. Choisis un départ plus tard.' : 'Choisis ta date d’arrivée.'); } });
     $('#qbar').addEventListener('submit', function (ev) { ev.preventDefault(); $('#reserver').scrollIntoView(); });
     $('#s-go').addEventListener('click', openReq);
     render();
@@ -209,7 +209,7 @@
       if (!ok) { (nom ? $('#r-mail') : $('#r-nom')).focus(); return; }
       var txt = $('#r-msg').value, enc = encodeURIComponent(txt);
       if (b.dataset.send === 'wa') window.open('https://wa.me/' + CONTACT.whatsapp + '?text=' + enc, '_blank', 'noopener');
-      else if (b.dataset.send === 'mail') location.href = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent('Demande de réservation, ' + UNITS[S.unit].name) + '&body=' + enc;
+      else if (b.dataset.send === 'mail') location.href = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent((window.bzLang ? bzLang.tr('Demande de réservation') : 'Demande de réservation') + ', ' + (window.bzLang ? bzLang.tr(UNITS[S.unit].name) : UNITS[S.unit].name)) + '&body=' + enc;
       else {
         var done = function (m) { $('#req-done').textContent = m; };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done('Message copié. Colle-le dans WhatsApp ou dans un courriel.'); }, function () { $('#r-msg').select(); done('Sélectionne le message et copie-le.'); });

@@ -2,8 +2,8 @@
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Blue Zone, back-end</title>
 <meta name="claude:search" content="Back-office de démonstration d’un petit hôtel de trois logements : réservations, comptabilité en deux livres séparés, travaux avec intervenants et photos avant et après, factures, calendrier d’entretien et carnet de contributions. Tableau de bord bleu et blanc avec un sélecteur de rôle, comme un logiciel de gestion de location.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,7 +134,7 @@ const ROLES={manu:{n:'Manu',see:['tableau','reservations','contrats','manu','com
  admin:{n:'Admin',see:['tableau','reservations','contrats','manu','commun','travaux','factures','entretien','projets','contributions','acces']}};
 const NAV=[['grp','Opérations'],['tableau','Tableau de bord'],['reservations','Réservations'],['contrats','Bail et contrat'],['travaux','Travaux et intervenants'],['entretien','Calendrier d’entretien'],['projets','Projets'],
  ['grp','Comptabilité'],['commun','Livre commun 80/20'],['manu','Livre de Manu'],['factures','Factures'],['contributions','Carnet de Mathieu'],['grp','Système'],['acces','Accès et rôles']];
-const fmtC=n=>(Math.round(n*100)/100).toLocaleString('fr-CA',{maximumFractionDigits:2})+' $ US';
+const fmtC=n=>{const r=Math.round(n*100)/100;return r.toLocaleString('fr-CA',r%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})+' $ US'};
 const fmtU=n=>Math.round(n).toLocaleString('fr-CA')+' $ US';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dfmt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})};
@@ -144,37 +144,37 @@ const D={
  units:[{k:'45',n:'Le 4½, court séjour',rate:150},{k:'lt',n:'Le 4½ du rez-de-chaussée (au mois)',rate:0},{k:'s1',n:'Studio 1',rate:100},{k:'s2',n:'Studio 2 (entrepôt, pas loué)',rate:0}],
  lease:{who:'Locataire C',u:'lt',rent:1700,since:'2026-09-01'},
  bookings:[
-  {who:'Locataire A',u:'45',a:'2026-12-19',b:'2026-12-22',total:400,dep:120,st:'acompte',src:'Site'},
-  {who:'Locataire B',u:'s1',a:'2026-12-20',b:'2026-12-27',total:700,dep:210,st:'confirmée',src:'WhatsApp'},
-  {who:'Locataire E',u:'45',a:'2026-12-27',b:'2027-01-03',total:1050,dep:0,st:'demande',src:'Site'},
-  {who:'Locataire D',u:'s1',a:'2026-12-08',b:'2026-12-12',total:400,dep:400,st:'payée',src:'Site'}],
- rentals:[{who:'Locataire D',it:'2 planches de surf, 4 jours',amt:120,depot:500,back:true},{who:'Locataire A',it:'1 parasol, 2 chaises',amt:90,depot:500,back:false}],
+  {who:'Client A',u:'45',a:'2026-12-19',b:'2026-12-22',total:450,dep:135,st:'acompte',src:'Site'},
+  {who:'Client B',u:'s1',a:'2026-12-20',b:'2026-12-27',total:700,dep:210,st:'confirmée',src:'WhatsApp'},
+  {who:'Client E',u:'45',a:'2026-12-27',b:'2027-01-03',total:1050,dep:0,st:'demande',src:'Site'},
+  {who:'Client D',u:'s1',a:'2026-12-08',b:'2026-12-12',total:400,dep:400,st:'payée',src:'Site'}],
+ rentals:[{who:'Client D',it:'2 planches de surf, 4 jours',amt:120,depot:500,back:true},{who:'Client A',it:'1 parasol, 2 chaises',amt:90,depot:500,back:false}],
  commun:[
   {d:'2026-11-04',t:'Peinture antirouille, escaliers de métal',cat:'Entretien bâtisse',amt:93,by:'manu',inv:true},
   {d:'2026-11-12',t:'José R. : sablage des escaliers, 15 h × 4 $ US',cat:'Main-d’œuvre',amt:60,by:'manu',inv:false},
   {d:'2026-11-20',t:'Coupe des palmiers et enlèvement des noix de coco',cat:'Palmiers',amt:80,by:'mathieu',inv:true},
-  {d:'2026-12-02',t:'Métal et soudure, portail de droite',cat:'Portail et métal',amt:124,by:'mathieu',inv:true},
-  {d:'2026-12-05',t:'Peinture, porte centrale (la porte commune)',cat:'Porte centrale',amt:36,by:'manu',inv:true},
+  {d:'2026-12-02',t:'Métal et soudure, petite porte de droite',cat:'Petite porte et porte principale',amt:124,by:'mathieu',inv:true},
+  {d:'2026-12-05',t:'Peinture, porte principale',cat:'Petite porte et porte principale',amt:36,by:'manu',inv:true},
   {d:'2026-12-01',t:'Eau AyA, abonnement de l’immeuble',cat:'Eau AyA',amt:17,by:'manu',inv:true}],
  manu:[
   {d:'2026-12-01',t:'Internet de l’hôtel',k:'fixe',amt:48},
   {d:'2026-12-03',t:'Électricité des unités de Manu',k:'variable',amt:82},
   {d:'2026-12-06',t:'Propane, cuisinières des logements',k:'variable',amt:36},
-  {d:'2026-12-08',t:'Son cadenas de portail',k:'variable',amt:10},
-  {d:'2026-12-12',t:'Ménage du studio après Locataire D',k:'variable',amt:24},
+  {d:'2026-12-08',t:'Cadenas, portail d’un stationnement de Manu',k:'variable',amt:10},
+  {d:'2026-12-12',t:'Ménage du studio après Client D',k:'variable',amt:24},
   {d:'2026-12-13',t:'Wax et leashs pour les planches',k:'variable',amt:19}],
  budget:{fixe:60,variable:180},
  workers:[{id:'w1',n:'José R.',job:'Peintre, soudure légère',tel:'+506 0000 0000',rate:4},{id:'w2',n:'Don Carlos',job:'Élagage, palmiers',tel:'+506 0000 0001',rate:5}],
  jobs:[
   {id:'j1',t:'Sabler et repeindre les escaliers de métal',w:'w1',h:15,mat:93,book:'commun',st:'fait',date:'2026-11-12',before:'rust',after:'blue'},
-  {id:'j2',t:'Fuite au robinet du studio 1',w:'w1',h:2,mat:13,book:'manu',st:'planifié',date:'2026-12-16',before:'leak',after:null,rep:'Locataire B'},
+  {id:'j2',t:'Fuite au robinet du studio 1',w:'w1',h:2,mat:13,book:'manu',st:'planifié',date:'2026-12-16',before:'leak',after:null,rep:'Client B'},
   {id:'j3',t:'Palmiers qui touchent la toiture',w:'w2',h:16,mat:0,book:'commun',st:'fait',date:'2026-11-20',before:'palm',after:null},
-  {id:'j4',t:'Souder le métal du portail de droite',w:'w1',h:0,mat:124,book:'commun',st:'fait',date:'2026-12-02',before:null,after:null}],
+  {id:'j4',t:'Souder le métal de la petite porte de droite',w:'w1',h:0,mat:124,book:'commun',st:'fait',date:'2026-12-02',before:null,after:null}],
  invoices:[
   {d:'2026-11-04',store:'Ferretería de Cóbano',it:'Peinture antirouille, pinceaux, papier sablé',amt:93,book:'commun',by:'Manu',job:'j1'},
-  {d:'2026-12-02',store:'Soldadura Paquera',it:'Tubes de métal et soudure pour le portail de droite',amt:124,book:'commun',by:'Mathieu',job:'j4'},
+  {d:'2026-12-02',store:'Soldadura Paquera',it:'Tubes de métal et soudure pour la petite porte de droite',amt:124,book:'commun',by:'Mathieu',job:'j4'},
   {d:'2026-12-06',store:'Gas Zeta Cóbano',it:'Recharge propane 25 lb, cuisinières des logements de Manu',amt:36,book:'manu',by:'Manu',job:''},
-  {d:'2026-12-08',store:'Súper Hermosa',it:'Cadenas du portail de Manu',amt:10,book:'manu',by:'Manu',job:''}],
+  {d:'2026-12-08',store:'Súper Hermosa',it:'Cadenas, portail d’un stationnement de Manu',amt:10,book:'manu',by:'Manu',job:''}],
  contrib:[
   {d:'2026-12-03',t:'Balai dans les escaliers, entrée et stationnement',h:2},
   {d:'2026-12-06',t:'Feuilles mortes, corridor et douche du bas',h:1.5},
@@ -210,11 +210,14 @@ const photo=(key,lab,id)=>`<figure><div class="ph" id="ph-${id}">${key?PIC[key]:
 /* ---------- calculs ---------- */
 function commun(){const t=D.commun.reduce((s,e)=>s+e.amt,0),pM=D.commun.filter(e=>e.by==='manu').reduce((s,e)=>s+e.amt,0),pT=t-pM;
  const owM=t*.8,owT=t*.2;return{t,pM,pT,owM,owT,bal:pT-owT}} // bal>0 : Manu doit à Mathieu
-function manuBook(){const rev=D.bookings.filter(b=>b.st!=='demande').reduce((s,b)=>s+b.total,0),eq=D.rentals.reduce((s,r)=>s+r.amt,0),
+const MOIS=['2026-12-01','2027-01-01'];
+const nuitsDans=(a,b,x,y)=>Math.max(0,(Math.min(+new Date(b),+new Date(y))-Math.max(+new Date(a),+new Date(x)))/864e5);
+function manuBook(){const rev=D.bookings.filter(b=>b.st!=='demande').reduce((s,b)=>s+b.total*nuitsDans(b.a,b.b,MOIS[0],MOIS[1])/nuitsDans(b.a,b.b,'1900-01-01','2999-01-01'),0),eq=D.rentals.reduce((s,r)=>s+r.amt,0),
  dep=D.rentals.filter(r=>!r.back).reduce((s,r)=>s+r.depot,0),fx=D.manu.filter(e=>e.k==='fixe').reduce((s,e)=>s+e.amt,0),vr=D.manu.filter(e=>e.k==='variable').reduce((s,e)=>s+e.amt,0);
  return{rev,eq,dep,fx,vr}}
 const can=v=>ROLES[role].see.includes(v);
 const ops=()=>role!=='mathieu';
+const fin=()=>role==='manu'||role==='admin';
 
 /* ---------- vues ---------- */
 const V={};
@@ -227,12 +230,12 @@ V.tableau=()=>{const c=commun(),m=manuBook(),up=D.bookings.filter(b=>b.st!=='pay
  ${(()=>{const js=D.jobs.filter(j=>j.st!=='fait'&&(ops()||j.book==='commun'));return `<div class="kpi"><small>Travaux en cours</small><b>${js.length}</b><span>${esc(js.map(j=>j.t).join(', ')||'Aucun pour l’instant')}</span></div>`})()}
  </div>
  <div class="grid2">
- ${can('reservations')?`<div class="card"><h3>Prochaines arrivées</h3><table class="stack"><thead><tr><th>Locataire</th><th>Logement</th><th>Dates</th><th>État</th></tr></thead><tbody>
+ ${can('reservations')?`<div class="card"><h3>Prochaines arrivées</h3><table class="stack"><thead><tr><th>Client</th><th>Logement</th><th>Dates</th><th>État</th></tr></thead><tbody>
  ${up.map(b=>`<tr><td>${esc(b.who)}</td><td>${unitN(b.u)}</td><td>${dfmt(b.a)} au ${dfmt(b.b)}</td><td>${stPill(b.st)}</td></tr>`).join('')}</tbody></table></div>`:''}
  <div class="card"><h3>À faire</h3><table class="stack"><thead><tr><th>Quoi</th><th>Qui</th><th>Quand</th></tr></thead><tbody>
  <tr><td>Feuilles mortes, balai et toiture</td><td>Mathieu Pilon</td><td>Décembre</td></tr>
  <tr><td>Soumission pour les clôtures des murets</td><td>Manu et Mathieu</td><td>À planifier</td></tr>
- ${ops()?'<tr><td>Robinet qui fuit, studio 1</td><td>Josh, gérant (José R.)</td><td>16 déc.</td></tr><tr><td>Répondre à la demande de Locataire E</td><td>Josh, gérant</td><td>Aujourd’hui</td></tr>':''}</tbody></table></div>
+ ${ops()?'<tr><td>Robinet qui fuit, studio 1</td><td>Josh, gérant (José R.)</td><td>16 déc.</td></tr><tr><td>Répondre à la demande de Client E</td><td>Josh, gérant</td><td>Aujourd’hui</td></tr>':''}</tbody></table></div>
  </div>`};
 const unitN=k=>esc((D.units.find(u=>u.k===k)||{}).n||k);
 const stPill=s=>`<span class="pill ${s==='payée'?'ok':s==='demande'?'w':s==='acompte'?'s':''}">${s==='acompte'?'acompte reçu':s}</span>`;
@@ -245,15 +248,15 @@ V.reservations=()=>{const days=[...Array(14)].map((_,i)=>{const d=new Date(2026,
  ${D.units.map(u=>`<div class="row"><span>${esc(u.n.split(' (')[0])}</span>${days.map(d=>`<span class="c ${cell(u.k,d)}"></span>`).join('')}</div>`).join('')}
  </div></div><div class="legend" style="margin-top:12px"><span><i class="dot" style="background:var(--blue)"></i>Confirmée ou louée au mois</span><span><i class="dot" style="background:var(--sun)"></i>Demande à confirmer</span><span><i class="dot" style="background:var(--line)"></i>Pas en location</span></div></div>
  ${can('manu')?`<div class="card"><h3>Location au mois</h3><table class="stack"><thead><tr><th>Locataire</th><th>Logement</th><th>Depuis</th><th class="n">Loyer</th><th>Ménage</th></tr></thead><tbody><tr><td>${esc(D.lease.who)}</td><td>${unitN(D.lease.u)}</td><td>${dfmt(D.lease.since)}</td><td class="n">${fmtU(D.lease.rent)} / mois</td><td>Fait par le locataire</td></tr></tbody></table><p class="note">Le loyer est suivi chaque mois à partir de l’avis de virement. Livre de Manu seulement.</p></div>`:''}
- <div class="card"><h3>Courts séjours</h3><table class="stack"><thead><tr><th>Locataire</th><th>Logement</th><th>Arrivée</th><th>Départ</th><th>Source</th><th class="n">Total</th><th class="n">Reçu</th><th>État</th><th></th></tr></thead><tbody>
+ <div class="card"><h3>Courts séjours</h3><table class="stack"><thead><tr><th>Client</th><th>Logement</th><th>Arrivée</th><th>Départ</th><th>Source</th><th class="n">Total</th><th class="n">Reçu</th><th>État</th><th></th></tr></thead><tbody>
  ${D.bookings.map((b,i)=>`<tr><td>${esc(b.who)}</td><td>${unitN(b.u)}</td><td>${dfmt(b.a)}</td><td>${dfmt(b.b)}</td><td>${esc(b.src)}</td><td class="n">${fmtU(b.total)}</td><td class="n">${fmtU(b.dep)}</td><td>${stPill(b.st)}</td><td>${b.st==='demande'?`<button class="btn g" data-ok="${i}">Confirmer</button>`:''}</td></tr>`).join('')}</tbody></table>
  <p class="note">Confirmer envoie au locataire le lien de paiement de l’acompte et, 24 h avant l’arrivée, les codes et les règlements. À brancher.</p></div>
- <div class="card"><h3>Matériel loué et dépôts</h3><table class="stack"><thead><tr><th>Locataire</th><th>Matériel</th><th class="n">Location</th><th class="n">Dépôt</th><th>Matériel</th></tr></thead><tbody>
+ <div class="card"><h3>Matériel loué et dépôts</h3><table class="stack"><thead><tr><th>Client</th><th>Matériel</th><th class="n">Location</th><th class="n">Dépôt</th><th>Matériel</th></tr></thead><tbody>
  ${D.rentals.map(r=>`<tr><td>${esc(r.who)}</td><td>${esc(r.it)}</td><td class="n">${fmtU(r.amt)}</td><td class="n">${fmtU(r.depot)}</td><td>${r.back?'<span class="pill ok">rendu, dépôt remis</span>':'<span class="pill w">sorti, dépôt gardé</span>'}</td></tr>`).join('')}</tbody></table>
  <p class="note">Un dépôt n’est pas un revenu : c’est de l’argent à rendre. Il reste à part tant que le matériel n’est pas revenu.</p></div>`};
 
 V.commun=()=>{const c=commun(),cats={};D.commun.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+e.amt);const mx=Math.max(...Object.values(cats));
- return `<div class="hd"><div><h2>Livre commun 80/20</h2><p>Seulement les frais communs de la bâtisse : entretien, escaliers, porte centrale, palmiers, eau AyA. Aucun revenu ici. Chacun paie son propre porton, son cadenas, son assurance et sa taxe municipale.</p></div><span class="pill">Vu par Manu et Mathieu</span></div>
+ return `<div class="hd"><div><h2>Livre commun 80/20</h2><p>Seulement les frais communs de la bâtisse : entretien, escaliers, petite porte de droite, porte principale, palmiers, eau AyA. Aucun revenu ici. Les 4 portails des stationnements de Manu vont dans le livre de Manu. Mathieu paie seul le portail de son stationnement. Chacun paie son assurance et sa taxe municipale.</p></div><span class="pill">Vu par Manu et Mathieu</span></div>
  <div class="kpis">
  <div class="kpi"><small>Total des frais communs</small><b>${fmtC(c.t)}</b><span>${D.commun.length} dépenses</span></div>
  <div class="kpi"><small>Part de Manu, 80 %</small><b>${fmtC(c.owM)}</b><span>Il a payé ${fmtC(c.pM)}</span></div>
@@ -270,7 +273,7 @@ V.commun=()=>{const c=commun(),cats={};D.commun.forEach(e=>cats[e.cat]=(cats[e.c
  ${[...D.commun].sort((a,b)=>a.d<b.d?-1:1).map(e=>`<tr><td>${dfmt(e.d)}</td><td>${esc(e.t)}</td><td>${esc(e.cat)}</td><td>${e.by==='manu'?'Manu':'Mathieu'}</td><td>${e.inv?'<span class="pill ok">oui</span>':'<span class="pill w">heures</span>'}</td><td class="n">${fmtC(e.amt)}</td><td class="n">${fmtC(e.amt*.8)}</td><td class="n">${fmtC(e.amt*.2)}</td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="5">Total</td><td class="n">${fmtC(c.t)}</td><td class="n">${fmtC(c.owM)}</td><td class="n">${fmtC(c.owT)}</td></tr></tfoot></table>
  <form class="add" id="f-commun"><label>Date<input type="date" name="d" required></label><label>Dépense<input name="t" required placeholder="Ex. : peinture porte centrale"></label>
- <label>Catégorie<select name="cat"><option>Entretien bâtisse</option><option>Portail et métal</option><option>Porte centrale</option><option>Palmiers</option><option>Eau AyA</option><option>Sécurité</option><option>Main-d’œuvre</option></select></label>
+ <label>Catégorie<select name="cat"><option value="Entretien bâtisse">Entretien bâtisse</option><option value="Petite porte et porte principale">Petite porte et porte principale</option><option value="Palmiers">Palmiers</option><option value="Eau AyA">Eau AyA</option><option value="Sécurité">Sécurité</option><option value="Main-d’œuvre">Main-d’œuvre</option></select></label>
  <label>Montant en $ US<input type="number" name="amt" min="0.01" step="0.01" required></label><label>Payé par<select name="by"><option value="manu">Manu</option><option value="mathieu">Mathieu</option></select></label><button class="btn">Ajouter</button></form>
  <p class="note">Tout s’ajuste tout seul : parts, solde et catégories.</p></div>`};
 
@@ -286,7 +289,7 @@ V.manu=()=>{const m=manuBook();return `<div class="hd"><div><h2>Livre de Manu</h
 
 V.contrats=()=>{const C=[
  {k:'sejour',t:'Contrat de séjour de courte durée',who:'Studio et 4½ à la nuit, 2 nuits minimum',f:'Blue_Zone_Contrat_sejour_courte_duree',pts:['Hébergement touristique (Loi 9742), pas un bail','Prix à la nuit, ménage, matériel et IVA 13 %','Acompte de 30 % après confirmation, solde avant l’arrivée','Annulation proposée : 14 jours et plus, remboursé ; 7 à 13 jours, 50 % ; moins de 7, rien','Dépôt de 500 $ US par carte pour le matériel','Règles de la maison et caméras dans les aires communes seulement']},
- {k:'bail',t:'Bail d’habitation au mois',who:'Le 4½ du rez-de-chaussée, à long terme',f:'Blue_Zone_Bail_4_et_demi_au_mois',manu:true,pts:['Loi 7527 : durée minimale de 3 ans, même payé au mois','Loyer 1 700 $ US par mois, payable aussi en colones au taux de la Banque centrale','Loyer en dollars US : pas d’augmentation pendant le bail (à confirmer par l’avocat)','Dépôt de garantie d’un mois','Pas de sous-location ni d’Airbnb, visites avec 24 h d’avis','Inventaire et photos en annexe']}];
+ {k:'bail',t:'Bail d’habitation au mois',who:'Le 4½ du rez-de-chaussée, à long terme',f:'Blue_Zone_Bail_4_et_demi_au_mois',manu:true,pts:['Loi 7527 : durée minimale de 3 ans, même payé au mois','Loyer 1 700 $ US par mois, fixé en dollars US (la loi permet au locataire de payer en colones au taux de la Banque centrale)','Loyer en dollars US : pas d’augmentation pendant le bail (à confirmer par l’avocat)','Dépôt de garantie d’un mois','Pas de sous-location ni d’Airbnb, visites avec 24 h d’avis','Inventaire et photos en annexe']}];
  return `<div class="hd"><div><h2>Bail et contrat</h2><p>Les modèles à remplir pour chaque location. Ils sont à faire relire par un avocat costaricien et à signer en espagnol.</p></div></div>
  <div class="grid2">${C.filter(c=>!c.manu||can('manu')).map(c=>`<div class="card"><h3>${c.t}</h3><p class="note" style="margin:-6px 0 12px">${c.who}</p><ul style="margin:0 0 16px;padding-left:20px">${c.pts.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>
  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="contrats/${c.f}.pdf" target="_blank" rel="noopener">Ouvrir (PDF)</a><a class="btn g" style="text-decoration:none;display:inline-flex;align-items:center" href="contrats/${c.f}.docx" download>Télécharger le Word</a></div></div>`).join('')}</div>
@@ -303,11 +306,11 @@ V.travaux=()=>`<div class="hd"><div><h2>Travaux et intervenants</h2><p>Chaque jo
 V.factures=()=>`<div class="hd"><div><h2>Factures</h2><p>On prend la facture en photo. La date, le magasin, l’achat et le montant s’inscrivent, et l’image originale est gardée telle quelle.</p></div><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Ajouter une facture<input type="file" accept="image/*" id="inv-in" hidden></label></div>
  <div id="inv-prev"></div>
  <div class="card"><h3>Registre des factures</h3><table class="stack"><thead><tr><th>Date</th><th>Magasin</th><th>Achat</th><th>Pour la job</th><th>Livre</th><th>Payé par</th><th class="n">Montant</th></tr></thead><tbody>
- ${D.invoices.filter(f=>ops()||f.book==='commun').sort((a,b)=>a.d<b.d?-1:1).map(f=>{const j=D.jobs.find(x=>x.id===f.job);return `<tr><td>${dfmt(f.d)}</td><td>${esc(f.store)}</td><td>${esc(f.it)}</td><td>${j?esc(j.t):'<span class="note">Frais courant</span>'}</td><td><span class="pill">${f.book==='commun'?'Commun 80/20':'Manu seul'}</span></td><td>${esc(f.by)}</td><td class="n">${fmtC(f.amt)}</td></tr>`}).join('')}</tbody></table>
+ ${D.invoices.filter(f=>fin()||f.book==='commun').sort((a,b)=>a.d<b.d?-1:1).map(f=>{const j=D.jobs.find(x=>x.id===f.job);return `<tr><td>${dfmt(f.d)}</td><td>${esc(f.store)}</td><td>${esc(f.it)}</td><td>${j?esc(j.t):'<span class="note">Frais courant</span>'}</td><td><span class="pill">${f.book==='commun'?'Commun 80/20':'Manu seul'}</span></td><td>${esc(f.by)}</td><td class="n">${fmtC(f.amt)}</td></tr>`}).join('')}</tbody></table>
  <form class="add" id="f-inv"><label>Date<input type="date" name="d" required></label><label>Magasin<input name="store" required></label><label>Achat<input name="it" required placeholder="Ex. : peinture antirouille"></label>
  <label>Pour la job<select name="job"><option value="">Frais courant, pas de job</option>${D.jobs.filter(j=>ops()||j.book==='commun').map(j=>`<option value="${j.id}">${esc(j.t)}</option>`).join('')}</select></label>
- <label>Livre<select name="book"><option value="commun">Commun 80/20</option>${ops()?'<option value="manu">Manu seul</option>':''}</select></label>
- <label>Payé par<select name="by"><option>Manu</option><option>Mathieu</option></select></label><label>Montant en $ US<input type="number" name="amt" min="0.01" step="0.01" required></label><button class="btn">Ajouter la facture</button></form>
+ <label>Livre<select name="book"><option value="commun">Commun 80/20</option>${ops()?'<option value="manu">Manu seul</option>':''}</select><small class="note">Si l’achat est pour une job, le livre de la job s’applique.</small></label>
+ <label>Payé par<select name="by"><option value="Manu">Manu</option><option value="Mathieu">Mathieu</option></select></label><label>Montant en $ US<input type="number" name="amt" min="0.01" step="0.01" required></label><button class="btn">Ajouter la facture</button></form>
  <p class="note">Chaque facture dit pour quelle job elle a été achetée, pour qu’on ne se perde pas. Une facture va dans un seul livre : si un achat sert aux deux, on demande deux factures au magasin. La lecture automatique et l’export Excel seront branchés à la construction.</p></div>`;
 
 V.entretien=()=>`<div class="hd"><div><h2>Calendrier d’entretien</h2><p>Les gros travaux de l’année. Les mois encadrés sont ceux où Mathieu est sur place, d’après l’exemple : décembre à mai.</p></div></div>
@@ -339,7 +342,11 @@ document.querySelector('.role').addEventListener('click',e=>{const b=e.target.cl
 window.addEventListener('hashchange',show);
 main.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
  if(e.target.id==='f-commun')D.commun.push({d:f.get('d'),t:f.get('t'),cat:f.get('cat'),amt:+f.get('amt'),by:f.get('by'),inv:true});
- if(e.target.id==='f-inv')D.invoices.push({d:f.get('d'),store:f.get('store'),it:f.get('it'),amt:+f.get('amt'),book:f.get('book'),by:f.get('by'),job:f.get('job')});
+ if(e.target.id==='f-inv'){const j=D.jobs.find(x=>x.id===f.get('job')),book=j?j.book:f.get('book'),amt=+f.get('amt'),by=f.get('by');
+  D.invoices.push({d:f.get('d'),store:f.get('store'),it:f.get('it'),amt,book,by,job:f.get('job')});
+  if(j)j.mat+=amt;
+  if(book==='commun')D.commun.push({d:f.get('d'),t:f.get('it')+' ('+f.get('store')+')',cat:j&&/porte/i.test(j.t)?'Petite porte et porte principale':'Entretien bâtisse',amt,by:by==='Mathieu'?'mathieu':'manu',inv:true});
+  else D.manu.push({d:f.get('d'),t:f.get('it')+' ('+f.get('store')+')',k:'variable',amt});}
  if(e.target.id==='f-contrib')D.contrib.push({d:f.get('d'),t:f.get('t'),h:+f.get('h')});show()});
 main.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b){D.bookings[+b.dataset.ok].st='confirmée';show()}});
 main.addEventListener('input',e=>{const id=e.target.dataset.h;if(!id)return;const j=D.jobs.find(x=>x.id===id),w=D.workers.find(x=>x.id===j.w);j.h=+e.target.value||0;const lab=j.h*w.rate,t=lab+j.mat;

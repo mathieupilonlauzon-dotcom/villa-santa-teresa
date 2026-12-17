@@ -30,7 +30,7 @@ function init(){
   links.classList.add('bz-links');nav.classList.add('bz-host');
   var slot=nav.querySelector('[data-langsw]'),book=slot&&slot.nextElementSibling;
   var right=document.createElement('div');right.className='bz-right';
-  var bur=document.createElement('button');bur.type='button';bur.className='bz-burger';bur.setAttribute('aria-expanded','false');bur.innerHTML='<i></i><span>Menu</span>';
+  var bur=document.createElement('button');bur.type='button';bur.className='bz-burger';bur.setAttribute('aria-expanded','false');bur.setAttribute('aria-label','Menu');bur.innerHTML='<i></i><span>Menu</span>';
   if(slot){slot.parentNode.insertBefore(right,slot);right.appendChild(slot);right.appendChild(bur);if(book&&book.classList.contains('btn'))right.appendChild(book)}
   else nav.appendChild(bur);
   var logo=document.querySelector('img[src*="blue-zone-logo"]');
@@ -40,10 +40,10 @@ function init(){
   links.querySelectorAll('a').forEach(function(a,i){var c=a.cloneNode(true);c.removeAttribute('style');c.style.transitionDelay=(40+i*30)+'ms';mn.appendChild(c)});
   if(book){var b=book.cloneNode(true);b.removeAttribute('style');b.className='bz-mbook';m.appendChild(b)}
   document.body.appendChild(m);
-  function open(v){m.classList.toggle('open',v);bur.setAttribute('aria-expanded',v);document.documentElement.style.overflow=v?'hidden':''}
+  function open(v){m.classList.toggle('open',v);bur.setAttribute('aria-expanded',v);document.documentElement.style.overflow=v?'hidden':'';if(v)setTimeout(function(){m.querySelector('.bz-x').focus()},50);else if(document.activeElement&&m.contains(document.activeElement))bur.focus()}
   bur.onclick=function(){open(true)};m.querySelector('.bz-x').onclick=function(){open(false)};
   m.addEventListener('click',function(e){if(e.target.closest('a'))open(false)});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')open(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))open(false)});
   function fit(){
     nav.classList.remove('bz-compact');
     var over=nav.scrollWidth>nav.clientWidth+1;
@@ -53,8 +53,13 @@ function init(){
     if(over)nav.classList.add('bz-compact');
   }
   fit();addEventListener('resize',fit);document.addEventListener('bzlang',function(){setTimeout(fit,0)});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('load',fit);
 }
 /* le script est en bas de page : on bâtit le menu tout de suite, avant la traduction, pour qu'il suive la langue */
 if(document.querySelector('.nav, header .wrap'))init();else document.addEventListener('DOMContentLoaded',init);
 })();
+
+/* le bouton WhatsApp flottant se cache tant que la barre de réservation du haut est à l'écran */
+(function(){var wa=document.getElementById('wa'),qb=document.getElementById('qbar');if(!wa||!qb||!('IntersectionObserver' in window))return;
+wa.style.transition='opacity .25s,transform .25s';
+new IntersectionObserver(function(es){var v=es[0].isIntersecting;wa.style.opacity=v?'0':'';wa.style.pointerEvents=v?'none':'';wa.setAttribute('aria-hidden',v?'true':'false');wa.tabIndex=v?-1:0}).observe(qb);})();
