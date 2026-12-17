@@ -55,5 +55,6 @@ function init(){
   fit();addEventListener('resize',fit);document.addEventListener('bzlang',function(){setTimeout(fit,0)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+/* le script est en bas de page : on bâtit le menu tout de suite, avant la traduction, pour qu'il suive la langue */
+if(document.querySelector('.nav, header .wrap'))init();else document.addEventListener('DOMContentLoaded',init);
 })();

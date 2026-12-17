@@ -165,12 +165,23 @@
   /* ---------- demande ---------- */
   function message() {
     var U = UNITS[S.unit], q = quote(), nom = $('#r-nom').value.trim(), mail = $('#r-mail').value.trim();
-    var t = ['Bonjour! J’aimerais réserver à Blue Zone.', '', 'Logement : ' + U.name, 'Arrivée : ' + fmtD.format(S.a) + ' ' + S.a.getFullYear(), 'Départ : ' + fmtD.format(S.b) + ' ' + S.b.getFullYear(), 'Nuits : ' + q.n];
-    var ex = EXTRAS.filter(function (e) { return S.x[e.k] > 0; }).map(function (e) { return S.x[e.k] + ' × ' + e.n.toLowerCase(); });
-    if (ex.length) t.push('Matériel : ' + ex.join(', '));
-    t.push('Estimation : ' + (U.approx ? 'environ ' : '') + money(q.total) + ' US');
-    t.push('Paiement : ' + (S.pay === 'card' ? 'carte de crédit' : 'virement bancaire') + ', ' + (S.amt === 'full' ? 'total du séjour' : 'acompte de ' + PAY.depositPct + ' %') + ' (' + (U.approx ? 'environ ' : '') + money(dueNow(q)) + ' US)');
-    if (nom) t.push('', 'Nom : ' + nom); if (mail) t.push('Courriel : ' + mail);
+    var L = (window.bzLang && bzLang.get()) || 'fr';
+    var W = {
+      fr: { hi: 'Bonjour! J’aimerais réserver à Blue Zone.', unit: 'Logement', arr: 'Arrivée', dep: 'Départ', n: 'Nuits', gear: 'Matériel', est: 'Estimation', pay: 'Paiement', card: 'carte de crédit', wire: 'virement bancaire', full: 'total du séjour', dep2: 'acompte de ', approx: 'environ ', name: 'Nom', mail: 'Courriel', loc: 'fr-CA' },
+      es: { hi: '¡Hola! Me gustaría reservar en Blue Zone.', unit: 'Alojamiento', arr: 'Llegada', dep: 'Salida', n: 'Noches', gear: 'Equipo', est: 'Estimación', pay: 'Pago', card: 'tarjeta de crédito', wire: 'transferencia bancaria', full: 'total de la estadía', dep2: 'adelanto del ', approx: 'unos ', name: 'Nombre', mail: 'Correo', loc: 'es' },
+      en: { hi: 'Hi! I’d like to book at Blue Zone.', unit: 'Unit', arr: 'Arrival', dep: 'Departure', n: 'Nights', gear: 'Gear', est: 'Estimate', pay: 'Payment', card: 'credit card', wire: 'bank transfer', full: 'full stay', dep2: 'deposit of ', approx: 'about ', name: 'Name', mail: 'Email', loc: 'en-CA' }
+    }[L] || null;
+    W = W || {};
+    var T = function (x) { return window.bzLang ? bzLang.tr(x) : x; };
+    var fd = new Intl.DateTimeFormat(W.loc, { day: 'numeric', month: 'long', year: 'numeric' });
+    var sep = L === 'fr' ? ' : ' : ': ';
+    var usd = function (n) { return L === 'en' ? 'US$' + n.toLocaleString('en-US') : L === 'es' ? 'US$ ' + n.toLocaleString('es') : money(n) + ' US'; };
+    var t = [W.hi, '', W.unit + sep + T(U.name), W.arr + sep + fd.format(S.a), W.dep + sep + fd.format(S.b), W.n + sep + q.n];
+    var ex = EXTRAS.filter(function (e) { return S.x[e.k] > 0; }).map(function (e) { return S.x[e.k] + ' × ' + T(e.n).toLowerCase(); });
+    if (ex.length) t.push(W.gear + sep + ex.join(', '));
+    t.push(W.est + sep + (U.approx ? W.approx : '') + usd(q.total));
+    t.push(W.pay + sep + (S.pay === 'card' ? W.card : W.wire) + ', ' + (S.amt === 'full' ? W.full : W.dep2 + PAY.depositPct + ' %') + ' (' + (U.approx ? W.approx : '') + usd(dueNow(q)) + ')');
+    if (nom) t.push('', W.name + sep + nom); if (mail) t.push(W.mail + sep + mail);
     return t.join('\n');
   }
   function openReq() {
