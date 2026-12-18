@@ -224,7 +224,7 @@ h2,h3{overflow-wrap:break-word}[style*="font:800 46px"]{font-size:34px!important
     L.marker(p[0],{icon:L.divIcon({className:'bz-pin',html:'<div class="bz-dot"></div>',iconSize:[22,22],iconAnchor:[11,11]}),interactive:false})
      .bindTooltip(p[1],{permanent:true,direction:p[2],offset:[p[2]=='left'?-10:10,0],className:'bz-lbl'}).addTo(map);
   });
-  L.marker([9.66745,-85.19120],{icon:L.divIcon({className:'bz-pin',html:'<div class="bz-walk">'+'<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="#F2A93B" aria-hidden="true"><circle cx="13.5" cy="3.5" r="2.2"/><path d="M10.2 8.2 7 9.8V14h2v-3l1.6-.8-1.7 8.6-4.1-.8-.4 2 6 1.2 1.4-6.4 2.2 2.1V23h2v-6.6l-2.3-2.2.7-3.4A6.6 6.6 0 0 0 19 13v-2c-1.7 0-3.1-.9-3.9-2.2l-1-1.6A2 2 0 0 0 12.4 6c-.3 0-.6.1-.9.2z"/></svg>'+'<span>5 min à pied</span></div>',iconSize:null,iconAnchor:[60,20]}),interactive:false}).addTo(map);
+  L.marker([9.66650,-85.19000],{icon:L.divIcon({className:'bz-pin',html:'<div class="bz-walk">'+'<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="#F2A93B" aria-hidden="true"><circle cx="13.5" cy="3.5" r="2.2"/><path d="M10.2 8.2 7 9.8V14h2v-3l1.6-.8-1.7 8.6-4.1-.8-.4 2 6 1.2 1.4-6.4 2.2 2.1V23h2v-6.6l-2.3-2.2.7-3.4A6.6 6.6 0 0 0 19 13v-2c-1.7 0-3.1-.9-3.9-2.2l-1-1.6A2 2 0 0 0 12.4 6c-.3 0-.6.1-.9.2z"/></svg>'+'<span>5 min à pied</span></div>',iconSize:null,iconAnchor:[0,20]}),interactive:false}).addTo(map);
   map.fitBounds(L.latLngBounds(route).pad(0.18));
   if(touch){ map.once('click',function(){ map.dragging.enable(); }); }
 })();
